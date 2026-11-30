@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources · Long Tail Builder Kit</title>
+  <meta name="description" content="Docs, SDKs, AI tooling, guides and help for building with Coingecko API during the Long Tail hackathon.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/kit.css">
+  <style>
+    .res-group { display: grid; gap: 16px; }
+    .res-card h3 { font-size: 17px; }
+    .res-card p { color: var(--fg-2); font-size: 14.5px; }
+    .res-card .arrow { margin-top: auto; font-size: 13px; color: var(--green-hi); font-weight: 600; }
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 18px; }
+    .faq summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    .faq summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq details p { color: var(--fg-2); margin-top: 10px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header data-kit-nav></header>
+
+  <main class="wrap" style="padding-bottom:96px">
+    <div class="recipe-hero">
+      <span class="eyebrow">Resources</span>
+      <h1 style="font-size:clamp(32px,5vw,52px)">Everything else you'll need</h1>
+      <p class="lead" style="max-width:720px">Docs, SDKs, AI tooling and help, plus one file that gives your coding agent the whole kit at once.</p>
+    </div>
+
+    <div class="stack" style="gap:56px">
+      <div class="res-group">
+        <h2 style="font-size:22px">Docs and SDKs</h2>
+        <div class="grid grid-3">
+          <a class="card res-card" data-link="docs" href="#" target="_blank" rel="noopener"><h3>Coingecko API docs</h3><p>Guides, every endpoint and its params, plan badges and examples.</p><span class="arrow">Open docs ↗</span></a>
+          <a class="card res-card" data-link="endpoints" href="#" target="_blank" rel="noopener"><h3>Full endpoint list</h3><p>Coins, onchain DEX, wallets, RWAs, news, NFTs and more, grouped by area.</p><span class="arrow">Browse endpoints ↗</span></a>
+          <a class="card res-card" href="https://docs.coingecko.com/docs/querying-onchain-data" target="_blank" rel="noopener"><h3>Querying onchain data</h3><p>Pools, tokens, trades and OHLCV across networks. Solana's network ID is <code>solana</code>.</p><span class="arrow">Read the guide ↗</span></a>
+          <a class="card res-card" data-link="sdk" href="#" target="_blank" rel="noopener"><h3>TypeScript and Python SDKs</h3><p>Typed clients with retries built in: <code>@coingecko/coingecko-typescript</code> and <code>coingecko-sdk</code>.</p><span class="arrow">SDK docs ↗</span></a>
+          <a class="card res-card" href="https://docs.coingecko.com/docs/data-delivery-methods" target="_blank" rel="noopener"><h3>REST API and WebSocket</h3><p>When to poll and when to stream. WebSocket is included with your hackathon key.</p><span class="arrow">Compare methods ↗</span></a>
+          <a class="card res-card" data-link="buildWithAI" href="#" target="_blank" rel="noopener"><h3>Build with AI</h3><p>MCP server, Docs MCP and Agent Skill setup for Claude Code, Cursor, Codex and more.</p><span class="arrow">Set up your agent ↗</span></a>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <h2 style="font-size:22px">Learn from real builds</h2>
+        <div class="grid grid-3">
+          <a class="card res-card" data-link="repo" href="#" target="_blank" rel="noopener"><h3>Recipe source code</h3><p>All four recipes, with READMEs and <code>.env.example</code> files, in <code>cg-growth/content</code>.</p><span class="arrow">View on GitHub ↗</span></a>
+          <a class="card res-card" data-link="guides" href="#" target="_blank" rel="noopener"><h3>Coingecko API guides</h3><p>Step-by-step tutorials: trading bots, wallet trackers, RWA data, AI agents and more.</p><span class="arrow">Read the guides ↗</span></a>
+          <a class="card res-card" data-link="caseStudies" href="#" target="_blank" rel="noopener"><h3>Case studies</h3><p>How Phantom, Kraken, 0x and others build with Coingecko API.</p><span class="arrow">See case studies ↗</span></a>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <h2 style="font-size:22px">For your coding agent</h2>
+        <div class="card" style="gap:16px">
+          <p style="color:var(--fg-2)"><strong style="color:var(--fg)">KIT.md</strong> holds the whole kit in one file: setup, auth, the recipes, the endpoints each one uses and the hackathon rules. Point your agent at it before you start.</p>
+          <div class="code">
+            <div class="code-head"><span>Paste into your agent</span><span class="spacer"></span><button class="copy-btn" type="button" data-copy="#kit-prompt">Copy</button></div>
+            <pre id="kit-prompt">Read <span class="s" id="kit-url">https://…/KIT.md</span> first. Then help me build my Long Tail hackathon project with the Coingecko API. Use the Coingecko MCP server and Agent Skill, keep my API key in .env, and never commit it.</pre>
+          </div>
+          <div class="row"><a class="btn btn-ghost btn-sm" href="../KIT.md">Open KIT.md</a><a class="btn btn-ghost btn-sm" href="../llms.txt">llms.txt</a></div>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <h2 style="font-size:22px">Help and branding</h2>
+        <div class="grid grid-3">
+          <a class="card res-card" data-link="telegram" href="#"><h3>Hackathon questions</h3><p>The builders Telegram group, for rules, deadlines, submissions and help from other builders.</p><span class="arrow">Join the group ↗</span></a>
+          <a class="card res-card" data-link="docs" href="#" target="_blank" rel="noopener"><h3>API questions</h3><p>Ask the AI assistant in the docs for a quick answer, or email support@coingecko.com.</p><span class="arrow">Ask in the docs ↗</span></a>
+          <a class="card res-card" data-link="attribution" href="#" target="_blank" rel="noopener"><h3>Attribution guide</h3><p>How to credit Coingecko API wherever your app shows its data.</p><span class="arrow">Read the guide ↗</span></a>
+        </div>
+      </div>
+
+      <div class="res-group">
+        <h2 style="font-size:22px">FAQ</h2>
+        <div class="faq">
+          <details><summary>Can I use other APIs and data?</summary><p>Yes. Use any data, AI models or infrastructure you like, as long as Coingecko API data is a core part of the product.</p></details>
+          <details><summary>Can I build on a recipe?</summary><p>Learn from them and reuse concepts, but build your own idea. Entries are judged on usefulness (a real problem for a specific user), how well Coingecko data drives the product, execution (it works end to end and runs from the README), meaningful Solana integration, and design and demo. A reskinned recipe won't score well on any of those, and won't be considered for prizes.</p></details>
+          <details><summary>How do I get Solana wallet data?</summary><p>Call <a href="https://docs.coingecko.com/reference/wallet-pnl" target="_blank" rel="noopener"><code>/onchain/wallets/{address}/pnl?networks=solana</code></a> for realized and unrealized PnL with a per-token breakdown, and <a href="https://docs.coingecko.com/reference/wallet-trades" target="_blank" rel="noopener"><code>/onchain/networks/solana/wallets/{address}/trades</code></a> for the full trade history. For live token balances, read the wallet's token accounts with the Solana RPC method <a href="https://solana.com/docs/rpc/http/gettokenaccountsbyowner" target="_blank" rel="noopener"><code>getTokenAccountsByOwner</code></a> (query both the Token and Token-2022 programs, since tokenized stocks like xStocks use Token-2022), then price every token in one call with <a href="https://docs.coingecko.com/reference/onchain-simple-price" target="_blank" rel="noopener"><code>/onchain/simple/networks/solana/token_price/{addresses}</code></a> and add names, logos, GT Score and holder data with <a href="https://docs.coingecko.com/reference/token-info-contract-address" target="_blank" rel="noopener">token info</a>. The Consumer Apps recipe shows the whole flow.</p></details>
+          <details><summary>What happens to my key after the hackathon?</summary><p>The hackathon key access ends on 31 Dec 2026. Winners get one-year paid plans applied to their own Coingecko account. <a data-link="prizes" href="#" target="_blank" rel="noopener">See the full prizes</a>.</p></details>
+          <details><summary>Where's the full FAQ?</summary><p>The hackathon page on Superteam Earn has the complete rules, prizes and FAQ.</p></details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer data-kit-footer></footer>
+  <script type="module" src="../shared/layout.js"></script>
+  <script type="module">
+    import { LINKS } from "../shared/layout.js";
+    // Show the public URL (here.now) even when previewing elsewhere
+    const here = location.hostname.endsWith("here.now");
+    document.getElementById("kit-url").textContent = here ? new URL("../KIT.md", location.href).href : LINKS.kitHosted;
+  </script>
+</body>
+</html>

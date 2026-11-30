@@ -1,0 +1,8 @@
+{
+  "note": "Real, active Solana wallets picked on 30 Nov 2026 from the top holders of xStocks and memecoins. Labels describe the holdings, not the owner.",
+  "presets": [
+    { "label": "xStocks trader", "blurb": "Tesla, Alphabet, Nvidia and Strategy xStocks, with trade history", "address": "4gtnFprfzM2CRtRZeh8BuscNFTKvkvF4Cfzb1uneuAJs" },
+    { "label": "Stocks and stablecoins", "blurb": "S&P 500 xStock, USDC, USDY and SOL", "address": "E9LBfA9FkqXnNF86WqN4fQJmDNUEevJruvGUJ1tPDA8E" },
+    { "label": "Memecoin whale", "blurb": "SOL, RENDER, WIF, BOME and a long tail of thin memecoins", "address": "6QJzieMYfp7yr3EdrePaQoG3Ghxs2wM98xSLRu8Xh56U" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+ "wallet": "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5",
+ "network": "solana",
+ "runs": [
+  {
+   "id": "news",
+   "question": "Which of my holdings are in today's news?",
+   "file": "run-news.json",
+   "recorded_at": "2026-11-30T05:08:32.691Z",
+   "calls": 26
+  },
+  {
+   "id": "moved",
+   "question": "What moved my portfolio today?",
+   "file": "run-moved.json",
+   "recorded_at": "2026-11-30T05:08:36.896Z",
+   "calls": 15
+  },
+  {
+   "id": "trending",
+   "question": "What's trending that I don't hold?",
+   "file": "run-trending.json",
+   "recorded_at": "2026-11-30T05:08:38.358Z",
+   "calls": 9
+  },
+  {
+   "id": "market",
+   "question": "Summarise the market in 3 bullets",
+   "file": "run-market.json",
+   "recorded_at": "2026-11-30T05:08:39.126Z",
+   "calls": 4
+  }
+ ]
+}

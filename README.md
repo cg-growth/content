@@ -31,6 +31,7 @@ Not every folder maps to a Learn article — some are standalone demos built on 
 |--------|---------|
 | [coingecko-jev](./coingecko-jev) | Six demos showing CoinGecko market/on-chain/wallet data turned into labels and scores by [Jev](https://typesafe.ai) (TypeSafe AI) |
 | [coingecko-grokbot-memecoin-scanner](./coingecko-grokbot-memecoin-scanner) | 24/7 paper-trading memecoin scanner for Grok Bot (or any machine): new pools and X buzz checked with CoinGecko onchain data, then sent as Telegram cards. Paper trading only |
+| [hackathon-kits](./hackathon-kits) | Builder kits for hackathons Coingecko API runs with partners, starting with the [Long Tail Builder Kit](./hackathon-kits/long-tail-builder-kit) for the Long Tail Solana hackathon with Superteam (1 to 15 Dec 2026) |
 
 ## Getting started
 

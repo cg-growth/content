@@ -1,0 +1,79 @@
+{
+  "_about": "Settings for the screener. The browser demo, the record script and the live runner all read this file. Every score, weight, limit and rule below is this recipe's own, not a Coingecko API field.",
+  "screen": {
+    "path": "/onchain/pools/megafilter",
+    "params": {
+      "networks": "solana",
+      "reserve_in_usd_min": 50000,
+      "h24_volume_usd_min": 100000,
+      "pool_created_hour_min": 24,
+      "tx_count_min": 500,
+      "checks": "good_gt_score",
+      "sort": "h6_trending",
+      "include": "base_token",
+      "page": 1
+    },
+    "max_candidates": 4,
+    "skip_base_tokens": [
+      "So11111111111111111111111111111111111111112",
+      "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+    ]
+  },
+  "stocks": {
+    "_about": "Tokenized stocks on Solana. Megafilter can't filter by base token, so the recipe builds this shortlist from Coingecko's RWA data: the issuer's token list gives the Solana mints, a markets call ranks them by 24h volume, and one multi-token call returns each token's top pool with the same buyer and seller counts megafilter has.",
+    "issuer": "xstocks-ecosystem",
+    "category": "xstocks-ecosystem",
+    "markets_per_page": 50,
+    "rank_by_volume": 30,
+    "max_candidates": 4,
+    "floors": {
+      "reserve_in_usd_min": 100000,
+      "h24_volume_usd_min": 100000,
+      "tx_count_min": 100
+    }
+  },
+  "smart_money": {
+    "traders_to_scan": 20,
+    "wallets_to_profile": 3,
+    "high_churn_tokens": 3000
+  },
+  "weights": {
+    "safety": 30,
+    "smart_money": 30,
+    "momentum": 25,
+    "liquidity": 15
+  },
+  "thresholds": {
+    "buy": 70,
+    "watch": 40
+  },
+  "rules": {
+    "_about": "Where a tokenized stock is judged differently from a regular token, and why. A stock token is issued and controlled by a company, so mint and freeze authority are expected, large holders are often custody or protocol wallets, the price moves a few percent a day instead of tens, and the top profit-makers are mostly market makers that finish flat.",
+    "token": {
+      "safety_weights": { "gt_score": 35, "authorities": 25, "concentration": 25, "holders": 15 },
+      "authorities_are_gates": true,
+      "top10_pct_ex_lp": { "full_marks_at": 15, "zero_at": 60, "gate": 60 },
+      "max_developer_pct": 20,
+      "bot_trades_in_token": 1500,
+      "stance_values": { "accumulating": 1, "holding": 0.5, "exited": -1 },
+      "holding_share_for_full_marks": 0.5,
+      "trend_points_per_pct": 1.5
+    },
+    "stock": {
+      "safety_weights": { "gt_score": 30, "issuer": 40, "concentration": 30, "holders": 0 },
+      "authorities_are_gates": false,
+      "issuer_points": { "listed_by_issuer": 70, "gt_verified": 30 },
+      "top10_pct_ex_lp": { "full_marks_at": 30, "zero_at": 90, "gate": 95 },
+      "max_developer_pct": null,
+      "bot_trades_in_token": 5000,
+      "stance_values": { "accumulating": 1, "holding": 0.5, "exited": -0.25 },
+      "holding_share_for_full_marks": 0.25,
+      "trend_points_per_pct": 6
+    }
+  },
+  "alerts": {
+    "send_on": ["Buy"],
+    "cooldown_hours": 6
+  }
+}

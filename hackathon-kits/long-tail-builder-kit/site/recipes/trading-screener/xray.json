@@ -1,0 +1,94 @@
+{
+  "screen": {
+    "title": "Screen",
+    "why": "Two lanes. Tokenized stocks: the RWA issuer endpoint lists the issuer's tokens with their Solana mints, a markets call ranks them by 24h volume, and one multi-token call returns each token's top pool with the same buyer and seller counts megafilter has. Tokens: megafilter applies liquidity, volume, age and activity floors on the server and keeps pools whose token has a GT Score of 75 or more. Megafilter can't filter by base token, which is why the stock lane exists.",
+    "calls": [
+      {
+        "path": "/rwas/issuers/xstocks-ecosystem",
+        "docs": "https://docs.coingecko.com/reference/rwas-issuers-id"
+      },
+      {
+        "path": "/coins/markets",
+        "params": "vs_currency=usd&category=xstocks-ecosystem&order=volume_desc&per_page=50",
+        "docs": "https://docs.coingecko.com/reference/coins-markets"
+      },
+      {
+        "path": "/onchain/networks/solana/tokens/multi/{addresses}",
+        "params": "include=top_pools",
+        "docs": "https://docs.coingecko.com/reference/tokens-data-contract-addresses"
+      },
+      {
+        "path": "/onchain/pools/megafilter",
+        "params": "networks=solana&reserve_in_usd_min=50000&h24_volume_usd_min=100000&pool_created_hour_min=24&tx_count_min=500&checks=good_gt_score&sort=h6_trending&include=base_token",
+        "docs": "https://docs.coingecko.com/reference/pools-megafilter"
+      }
+    ]
+  },
+  "security": {
+    "title": "Security",
+    "why": "Token Info returns the GT Score, mint and freeze authority, holder count, top 10 share and developer holding. Top Holders lets the recipe take the liquidity pool out of the top 10 share. For a tokenized stock the issuer holds mint and freeze authority by design, so those aren't gates; the recipe scores issuer trust and uses a looser concentration limit instead (rules.stock in config.json).",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/{address}/info",
+        "docs": "https://docs.coingecko.com/reference/token-info-contract-address"
+      },
+      {
+        "path": "/onchain/networks/solana/tokens/{address}/top_holders",
+        "params": "holders=20",
+        "docs": "https://docs.coingecko.com/reference/top-token-holders-token-address"
+      }
+    ]
+  },
+  "smart-money": {
+    "title": "Smart money",
+    "why": "Top Traders lists who made the most on the token and whether they still hold it. Wallet PnL gives each wallet's lifetime record on Solana, used to label it and to see whether it has a position open. The card reads the result as smart money net buying, holding, split or out, for stocks and tokens alike. Top Traders covers tokens created after 1 Sep 2023, with no stablecoins or wrapped SOL.",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/{address}/top_traders",
+        "params": "traders=20&sort=realized_pnl_usd_desc",
+        "docs": "https://docs.coingecko.com/reference/top-token-traders-token-address"
+      },
+      {
+        "path": "/onchain/wallets/{address}/pnl",
+        "params": "networks=solana&sort=total_buy_usd_desc&per_page=50",
+        "docs": "https://docs.coingecko.com/reference/wallet-pnl"
+      }
+    ]
+  },
+  "momentum": {
+    "title": "Momentum",
+    "why": "Each pool row (from megafilter, or from the multi-token call for stocks) carries buys, sells, unique buyers and sellers, volume and price change for six windows, so momentum needs no extra calls.",
+    "calls": [
+      {
+        "path": "/onchain/pools/megafilter",
+        "params": "transactions and volume_usd, m5 to h24 (stocks: the same fields from tokens/multi?include=top_pools)",
+        "docs": "https://docs.coingecko.com/reference/pools-megafilter"
+      }
+    ]
+  },
+  "scoring": {
+    "title": "Score",
+    "why": "Four parts from 0 to 100 (safety, smart money, momentum, liquidity), weighted by config.json. Gates force Avoid: for a token an active mint or freeze authority, top 10 over 60% or developer over 20%; for a stock a honeypot flag or top 10 over 95%. Computed in the browser, with no API call.",
+    "calls": [],
+    "source": "Recipe code: score.js, weights and thresholds in config.json"
+  },
+  "decisions": {
+    "title": "Decision log",
+    "why": "Buy, Watch or Avoid, the rule that fired and the reasons behind each part of the score. The live runner appends the same entries to decisions.jsonl.",
+    "calls": [],
+    "source": "Recipe code: score.js (logEntry)"
+  },
+  "telegram": {
+    "title": "Telegram alert",
+    "why": "The live runner posts this message with the Telegram Bot API, using your own bot token and chat id from env. This page only previews it.",
+    "calls": [
+      {
+        "method": "POST",
+        "path": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+        "params": "chat_id, text, parse_mode=HTML",
+        "docs": "https://core.telegram.org/bots/api#sendmessage"
+      }
+    ],
+    "source": "Telegram Bot API (optional, live runner only). Not a Coingecko endpoint."
+  }
+}

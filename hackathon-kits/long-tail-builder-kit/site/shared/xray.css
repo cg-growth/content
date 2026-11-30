@@ -1,0 +1,95 @@
+/* Endpoint X-ray: shows which Coingecko API call powers each element. */
+
+.xr-bar {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 900;
+  display: flex; align-items: center; gap: 4px; padding: 5px;
+  background: rgba(19, 25, 31, 0.94); border: 1px solid var(--border-strong); border-radius: 999px;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px);
+  max-width: calc(100vw - 32px);
+}
+.xr-bar button {
+  display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 var(--font); color: var(--fg-2);
+  background: none; border: 0; padding: 9px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.xr-bar button:hover { color: var(--fg); background: var(--surface-2); }
+.xr-bar button[aria-pressed="true"] { color: var(--green-ink); background: var(--green-face); }
+.xr-bar .xr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-hi); box-shadow: 0 0 0 3px var(--green-wash); }
+.xr-bar button[aria-pressed="true"] .xr-dot { background: var(--green-ink); box-shadow: none; }
+.xr-bar .xr-count { font: 600 11px/1 var(--mono); background: var(--bg-2); color: var(--fg-2); padding: 3px 6px; border-radius: 999px; }
+@media (max-width: 520px) { .xr-bar .xr-label-long { display: none; } }
+
+/* outlines when X-ray is on */
+body.xr-on [data-xray] {
+  outline: 1.5px dashed rgba(92, 206, 20, 0.7); outline-offset: 3px; border-radius: 6px; cursor: help;
+  transition: outline-color .15s ease, background-color .15s ease;
+}
+body.xr-on [data-xray]:hover, body.xr-on [data-xray].xr-active {
+  outline: 2px solid var(--green-hi); background-color: rgba(92, 206, 20, 0.05);
+}
+.xr-pin {
+  position: absolute; z-index: 880; pointer-events: none;
+  font: 700 10px/1 var(--mono); letter-spacing: 0.04em; color: var(--green-ink); background: var(--green-face);
+  padding: 4px 6px; border-radius: 5px; box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+}
+
+/* callout popover */
+.xr-pop {
+  position: absolute; z-index: 920; width: min(380px, calc(100vw - 32px));
+  background: #10161c; border: 1px solid rgba(92, 206, 20, 0.45); border-radius: 12px;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.8), 0 0 0 4px rgba(92, 206, 20, 0.06);
+  padding: 16px; display: grid; gap: 10px; color: var(--fg);
+}
+.xr-pop h4 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.xr-pop p { font-size: 13.5px; color: var(--fg-2); line-height: 1.5; }
+.xr-call { display: grid; gap: 6px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.xr-call-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.xr-method { font: 700 11px/1 var(--mono); color: var(--green-hi); }
+.xr-path { font: 500 12.5px/1.4 var(--mono); color: var(--fg); word-break: break-all; }
+.xr-call-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.xr-call-meta a { font-size: 12px; }
+.xr-params { font: 400 12px/1.45 var(--mono); color: var(--muted); word-break: break-word; }
+.xr-close { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.xr-close:hover { color: var(--fg); background: var(--surface-2); }
+
+/* tour */
+.xr-spot {
+  position: absolute; z-index: 930; border-radius: 10px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(5, 8, 11, 0.72), 0 0 0 2px var(--green-hi), 0 0 30px 4px var(--green-glow);
+  transition: all .35s cubic-bezier(.2,.8,.2,1);
+}
+.xr-tour {
+  position: absolute; z-index: 940; width: min(400px, calc(100vw - 32px));
+  background: #10161c; border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9); display: grid; gap: 12px;
+  transition: top .35s cubic-bezier(.2,.8,.2,1), left .35s cubic-bezier(.2,.8,.2,1);
+}
+.xr-tour .xr-step { font: 600 11px/1 var(--mono); color: var(--green-hi); letter-spacing: 0.08em; text-transform: uppercase; }
+.xr-tour h4 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.xr-tour p { font-size: 14px; color: var(--fg-2); }
+.xr-tour .xr-nav { display: flex; align-items: center; gap: 8px; }
+.xr-tour .xr-nav .spacer { flex: 1; }
+.xr-tour-backdrop { position: fixed; inset: 0; z-index: 925; }
+
+/* call log drawer */
+.xr-log {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 950; width: min(440px, 100vw);
+  background: #0f151a; border-left: 1px solid var(--border-strong); box-shadow: -24px 0 60px -20px rgba(0,0,0,.7);
+  display: flex; flex-direction: column; transform: translateX(100%); transition: transform .25s ease;
+}
+.xr-log.open { transform: none; }
+.xr-log-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+.xr-log-head h4 { font-size: 15px; }
+.xr-log-head .spacer { flex: 1; }
+.xr-log-legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.xr-log ol { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; display: grid; align-content: start; gap: 6px; }
+.xr-log li { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: grid; gap: 6px; }
+.xr-log li.err { border-color: rgba(240, 97, 109, 0.4); }
+.xr-log .xr-row { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.xr-log .xr-row .spacer { flex: 1; }
+.xr-src { padding: 3px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.xr-src.live { color: var(--green-hi); background: var(--green-wash); }
+.xr-src.recorded { color: var(--purple); background: var(--purple-wash); }
+.xr-src.sample { color: var(--amber); background: var(--amber-wash); }
+.xr-src.cache { color: var(--fg-2); background: var(--surface-2); }
+.xr-log .xr-empty { color: var(--muted); font-size: 14px; padding: 20px 12px; text-align: center; }
+.xr-log button.xr-jump { background: none; border: 0; padding: 0; color: var(--green-hi); font: 500 11px/1 var(--mono); cursor: pointer; }

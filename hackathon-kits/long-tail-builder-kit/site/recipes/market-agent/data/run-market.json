@@ -1,0 +1,1184 @@
+{
+ "id": "market",
+ "question": "Summarise the market in 3 bullets",
+ "wallet": "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5",
+ "network": "solana",
+ "recorded_at": "2026-11-30T05:08:39.126Z",
+ "steps": [
+  {
+   "type": "think",
+   "text": "This one doesn't need the wallet. I'll pull the global market numbers, today's movers, what's trending and the latest headlines."
+  },
+  {
+   "type": "tool",
+   "tool": "get_global",
+   "input": {},
+   "calls": [
+    "c1"
+   ],
+   "result": {
+    "call_id": "c1",
+    "total_market_cap_usd": 2069802045368,
+    "total_volume_24h_usd": 59330307507,
+    "market_cap_change_24h_pct": -2.41,
+    "dominance": [
+     {
+      "symbol": "BTC",
+      "pct": 58.68
+     },
+     {
+      "symbol": "ETH",
+      "pct": 9.92
+     },
+     {
+      "symbol": "USDT",
+      "pct": 8.38
+     },
+     {
+      "symbol": "BNB",
+      "pct": 3.54
+     }
+    ],
+    "active_coins": 21160,
+    "updated_at": "2026-11-30T05:06:35.000Z"
+   }
+  },
+  {
+   "type": "tool",
+   "tool": "get_top_movers",
+   "input": {
+    "duration": "24h"
+   },
+   "calls": [
+    "c2"
+   ],
+   "result": {
+    "call_id": "c2",
+    "duration": "24h",
+    "top_gainers": [
+     {
+      "id": "evaa-protocol",
+      "symbol": "EVAA",
+      "name": "EVAA Protocol",
+      "market_cap_rank": 284,
+      "price_usd": 11.855163,
+      "change_pct": 574.04
+     },
+     {
+      "id": "fight-2",
+      "symbol": "FIGHT",
+      "name": "FIGHT",
+      "market_cap_rank": 582,
+      "price_usd": 0.014132,
+      "change_pct": 380.18
+     },
+     {
+      "id": "pumpchan",
+      "symbol": "PUMPCHAN",
+      "name": "PumpChan",
+      "market_cap_rank": 592,
+      "price_usd": 0.028011,
+      "change_pct": 125.71
+     },
+     {
+      "id": "pact-2",
+      "symbol": "PACT",
+      "name": "PACT",
+      "market_cap_rank": 995,
+      "price_usd": 0.00028,
+      "change_pct": 76.2
+     },
+     {
+      "id": "montra",
+      "symbol": "MONTRA",
+      "name": "Montra",
+      "market_cap_rank": 685,
+      "price_usd": 0.024922,
+      "change_pct": 56.54
+     },
+     {
+      "id": "euler",
+      "symbol": "EUL",
+      "name": "Euler",
+      "market_cap_rank": 635,
+      "price_usd": 1.055078,
+      "change_pct": 55.92
+     },
+     {
+      "id": "rain",
+      "symbol": "RAIN",
+      "name": "Rain",
+      "market_cap_rank": 38,
+      "price_usd": 0.003101,
+      "change_pct": 50.87
+     },
+     {
+      "id": "cash-cat",
+      "symbol": "CASHCAT",
+      "name": "Cash Cat",
+      "market_cap_rank": 361,
+      "price_usd": 0.057207,
+      "change_pct": 34.54
+     },
+     {
+      "id": "impossible-cloud-network-token",
+      "symbol": "ICNT",
+      "name": "Impossible Cloud Network Token",
+      "market_cap_rank": 266,
+      "price_usd": 0.335691,
+      "change_pct": 31.64
+     },
+     {
+      "id": "bitway",
+      "symbol": "BTW",
+      "name": "Bitway",
+      "market_cap_rank": 33,
+      "price_usd": 1.668295,
+      "change_pct": 30.99
+     }
+    ],
+    "top_losers": [
+     {
+      "id": "o1-exchange",
+      "symbol": "O",
+      "name": "o1.exchange",
+      "market_cap_rank": 256,
+      "price_usd": 0.551841,
+      "change_pct": -34.04
+     },
+     {
+      "id": "manadia",
+      "symbol": "UMXM",
+      "name": "Manadia",
+      "market_cap_rank": 398,
+      "price_usd": 0.002439,
+      "change_pct": -25.24
+     },
+     {
+      "id": "world-liberty-financial",
+      "symbol": "WLFI",
+      "name": "World Liberty Financial",
+      "market_cap_rank": 105,
+      "price_usd": 0.01379,
+      "change_pct": -18.44
+     },
+     {
+      "id": "xphere",
+      "symbol": "XP",
+      "name": "Xphere",
+      "market_cap_rank": 858,
+      "price_usd": 0.005017,
+      "change_pct": -17.17
+     },
+     {
+      "id": "orbio-so",
+      "symbol": "ORBIO",
+      "name": "Orbio.so",
+      "market_cap_rank": 892,
+      "price_usd": 0.015346,
+      "change_pct": -16.67
+     },
+     {
+      "id": "antfun",
+      "symbol": "ANTFUN",
+      "name": "AntFun",
+      "market_cap_rank": 944,
+      "price_usd": 0.0069,
+      "change_pct": -14.85
+     },
+     {
+      "id": "lab",
+      "symbol": "LAB",
+      "name": "LAB",
+      "market_cap_rank": 624,
+      "price_usd": 0.033273,
+      "change_pct": -13.9
+     },
+     {
+      "id": "gno-land",
+      "symbol": "GNOT",
+      "name": "Gno.land",
+      "market_cap_rank": 890,
+      "price_usd": 0.046028,
+      "change_pct": -13.24
+     },
+     {
+      "id": "momentum-3",
+      "symbol": "MMT",
+      "name": "Momentum",
+      "market_cap_rank": 611,
+      "price_usd": 0.12934,
+      "change_pct": -11.59
+     },
+     {
+      "id": "humanity",
+      "symbol": "H",
+      "name": "Humanity",
+      "market_cap_rank": 793,
+      "price_usd": 0.00828,
+      "change_pct": -10.96
+     }
+    ]
+   }
+  },
+  {
+   "type": "tool",
+   "tool": "get_trending",
+   "input": {},
+   "calls": [
+    "c3"
+   ],
+   "result": {
+    "call_id": "c3",
+    "coins": [
+     {
+      "id": "evaa-protocol",
+      "symbol": "EVAA",
+      "name": "EVAA Protocol",
+      "market_cap_rank": 282,
+      "price_usd": 11.690821,
+      "change_24h_pct": 690.11
+     },
+     {
+      "id": "world-liberty-financial",
+      "symbol": "WLFI",
+      "name": "World Liberty Financial",
+      "market_cap_rank": 106,
+      "price_usd": 0.013741,
+      "change_24h_pct": -21.43
+     },
+     {
+      "id": "pudgy-penguins",
+      "symbol": "PENGU",
+      "name": "Pudgy Penguins",
+      "market_cap_rank": 129,
+      "price_usd": 0.004344,
+      "change_24h_pct": 1.72
+     },
+     {
+      "id": "lighter",
+      "symbol": "LIT",
+      "name": "Lighter",
+      "market_cap_rank": 81,
+      "price_usd": 2.852995,
+      "change_24h_pct": 12.03
+     },
+     {
+      "id": "bitcoin",
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "market_cap_rank": 1,
+      "price_usd": 60385.05337,
+      "change_24h_pct": 1.78
+     },
+     {
+      "id": "pearl-2",
+      "symbol": "PEARL",
+      "name": "Pearl",
+      "market_cap_rank": 86,
+      "price_usd": 1.619231,
+      "change_24h_pct": -4.01
+     },
+     {
+      "id": "bittensor",
+      "symbol": "TAO",
+      "name": "Bittensor",
+      "market_cap_rank": 39,
+      "price_usd": 185.22661,
+      "change_24h_pct": 2.6
+     },
+     {
+      "id": "monero",
+      "symbol": "XMR",
+      "name": "Monero",
+      "market_cap_rank": 14,
+      "price_usd": 413.763676,
+      "change_24h_pct": -1.01
+     },
+     {
+      "id": "zcash",
+      "symbol": "ZEC",
+      "name": "Zcash",
+      "market_cap_rank": 11,
+      "price_usd": 770.898495,
+      "change_24h_pct": 6.13
+     },
+     {
+      "id": "fight-2",
+      "symbol": "FIGHT",
+      "name": "FIGHT",
+      "market_cap_rank": 569,
+      "price_usd": 0.013462,
+      "change_24h_pct": 358.04
+     },
+     {
+      "id": "usd1-wlfi",
+      "symbol": "USD1",
+      "name": "USD1",
+      "market_cap_rank": 34,
+      "price_usd": 0.998618,
+      "change_24h_pct": 0.02
+     },
+     {
+      "id": "near",
+      "symbol": "NEAR",
+      "name": "NEAR Protocol",
+      "market_cap_rank": 23,
+      "price_usd": 2.988045,
+      "change_24h_pct": 1.65
+     },
+     {
+      "id": "kinetiq",
+      "symbol": "KNTQ",
+      "name": "Kinetiq",
+      "market_cap_rank": 249,
+      "price_usd": 0.245518,
+      "change_24h_pct": 24.23
+     },
+     {
+      "id": "injective-protocol",
+      "symbol": "INJ",
+      "name": "Injective",
+      "market_cap_rank": 89,
+      "price_usd": 6.05937,
+      "change_24h_pct": -2.03
+     },
+     {
+      "id": "derive",
+      "symbol": "DRV",
+      "name": "Derive",
+      "market_cap_rank": 109,
+      "price_usd": 0.372915,
+      "change_24h_pct": 7.13
+     }
+    ]
+   }
+  },
+  {
+   "type": "tool",
+   "tool": "get_news",
+   "input": {
+    "page": 1,
+    "coin_id": ""
+   },
+   "calls": [
+    "c4"
+   ],
+   "result": {
+    "call_id": "c4",
+    "items": [
+     {
+      "title": "WEF: The Future Leaders Outlook",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T05:00:13Z",
+      "related_coin_ids": [],
+      "url": "https://www.weforum.org/publications/the-future-leaders-outlook"
+     },
+     {
+      "title": "WEF: A Smart Mix for Forest Protection: The Role of Demand-Side Measures in Commodity Supply Chains",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T05:00:12Z",
+      "related_coin_ids": [],
+      "url": "https://www.weforum.org/publications/a-smart-mix-for-forest-protection-the-role-of-demand-side-measures-in-commodity-supply-chains"
+     },
+     {
+      "title": "Why is Hyperliquid price going up today?",
+      "type": "news",
+      "source": "Crypto.news",
+      "posted_at": "2026-11-30T04:56:17Z",
+      "related_coin_ids": [
+       "hyperliquid"
+      ],
+      "url": "https://crypto.news/why-is-hyperliquid-price-going-up-today/"
+     },
+     {
+      "title": "Cathie Wood calls Bitcoin antifragile as AI hacking fears grow",
+      "type": "news",
+      "source": "Crypto Briefing",
+      "posted_at": "2026-11-30T04:47:14Z",
+      "related_coin_ids": [
+       "bitcoin"
+      ],
+      "url": "https://cryptobriefing.com/cathie-wood-bitcoin-antifragile-ai-hackers/"
+     },
+     {
+      "title": "COINTELEGRAPH: Buda says hacker accessed 190K customers' data by guessing a password",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T04:45:26Z",
+      "related_coin_ids": [],
+      "url": "https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password"
+     },
+     {
+      "title": "Buda says hacker accessed 190K customers’ data by guessing a password",
+      "type": "news",
+      "source": "Cointelegraph",
+      "posted_at": "2026-11-30T04:44:54Z",
+      "related_coin_ids": [],
+      "url": "https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+     },
+     {
+      "title": "XRP Bulls vs Bears: One Analyst Warns of New Lows, Another Says the Bottom Is Already In",
+      "type": "news",
+      "source": "CryptoPotato",
+      "posted_at": "2026-11-30T04:41:44Z",
+      "related_coin_ids": [
+       "ripple",
+       "bulls-vs-bears"
+      ],
+      "url": "https://cryptopotato.com/xrp-bulls-vs-bears-one-analyst-warns-of-new-lows-another-says-the-bottom-is-already-in/"
+     },
+     {
+      "title": "두나무앤파트너스 디지털 자산 보유수량 안내 (2026년 11월)",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T04:32:06Z",
+      "related_coin_ids": [],
+      "url": "https://upbit.com/service_center/notice?id=6844"
+     },
+     {
+      "title": "Fidelity adds LINK, AAVE, UNI to crypto platform, SBI launches Solana venture",
+      "type": "news",
+      "source": "COINTURK NEWS",
+      "posted_at": "2026-11-30T04:21:22Z",
+      "related_coin_ids": [
+       "aave",
+       "solana",
+       "monero",
+       "ripple",
+       "chainlink",
+       "uniswap"
+      ],
+      "url": "https://en.coin-turk.com/fidelity-adds-link-aave-uni-to-crypto-platform-sbi-launches-solana-venture/?utm_source=rss&utm_medium=rss&utm_campaign=fidelity-adds-link-aave-uni-to-crypto-platform-sbi-launches-solana-venture"
+     },
+     {
+      "title": "Bitcoin climbs back above $60,000 as AI stocks rebound",
+      "type": "news",
+      "source": "Crypto Briefing",
+      "posted_at": "2026-11-30T04:20:39Z",
+      "related_coin_ids": [
+       "bitcoin"
+      ],
+      "url": "https://cryptobriefing.com/bitcoin-back-above-60000-ai-stocks-rebound/"
+     },
+     {
+      "title": "TIMES OF INDIA: Cyberattack exposes personal data of 190,000 crypto exchange users in 3 countries",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T04:17:36Z",
+      "related_coin_ids": [],
+      "url": "https://timesofindia.indiatimes.com/technology/tech-news/cyberattack-exposes-personal-data-of-190000-crypto-exchange-users-in-3-countries/articleshow/136281269.cms"
+     },
+     {
+      "title": "Buda crypto exchange discloses data breach affecting nearly 190,000 people",
+      "type": "news",
+      "source": "Crypto.news",
+      "posted_at": "2026-11-30T04:17:00Z",
+      "related_coin_ids": [],
+      "url": "https://crypto.news/buda-crypto-exchange-discloses-data-breach-affecting-nearly-190000-people/"
+     },
+     {
+      "title": "Coinbase CEO sees regulatory progress, adoption boosting crypto industry",
+      "type": "news",
+      "source": "Crypto Briefing",
+      "posted_at": "2026-11-30T04:15:41Z",
+      "related_coin_ids": [],
+      "url": "https://cryptobriefing.com/coinbase-ceo-sees-regulatory-progress-adoption-boosting-crypto-industry/"
+     },
+     {
+      "title": "Bitcoin climbs back above $60,000 as AI rebound lifts Asian stocks",
+      "type": "news",
+      "source": "CoinDesk",
+      "posted_at": "2026-11-30T04:15:23Z",
+      "related_coin_ids": [
+       "bitcoin",
+       "zcash",
+       "hyperliquid"
+      ],
+      "url": "https://www.coindesk.com/markets/2026/11/30/bitcoin-climbs-back-above-usd60-000-as-ai-rebound-lifts-asian-stocks"
+     },
+     {
+      "title": "WSJ: World Liberty Financial's main token crashed more than 50% to a record low before recovering slightly, in a blow to the Trump family's crypto venture",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T04:08:13Z",
+      "related_coin_ids": [
+       "world-liberty-financial"
+      ],
+      "url": "https://www.wsj.com/finance/currencies/world-liberty-crypto-token-crashes-50-in-fresh-blow-to-trump-venture-c467a1c0"
+     },
+     {
+      "title": "Kuwait seizes 362 crypto mining devices in raids across five homes",
+      "type": "news",
+      "source": "Crypto.news",
+      "posted_at": "2026-11-30T04:05:16Z",
+      "related_coin_ids": [],
+      "url": "https://crypto.news/kuwait-seizes-362-crypto-mining-devices-in-raids-across-five-homes/"
+     },
+     {
+      "title": "Microsoft paper finds LLM judges swayed by style over substance",
+      "type": "news",
+      "source": "Crypto Briefing",
+      "posted_at": "2026-11-30T04:03:36Z",
+      "related_coin_ids": [],
+      "url": "https://cryptobriefing.com/microsoft-llm-judges-style-bias-study/"
+     },
+     {
+      "title": "Cathie Wood: Bitcoin Is an Antifragile Asset, and Its Open-Source Ecosystem Is Better Than Banks at Defending Against AI Hackers",
+      "type": "news",
+      "source": "PANews (EN)",
+      "posted_at": "2026-11-30T04:03:01Z",
+      "related_coin_ids": [
+       "bitcoin"
+      ],
+      "url": "https://www.panewslab.com/en/articles/01a22a9e-d4ae-7195-bb7e-5a6e8c5dccbc"
+     },
+     {
+      "title": "Leopold Aschenbrenner Predicts $1 Trillion AI Revenue by 2027 After His Fund Lost 65%",
+      "type": "news",
+      "source": "BeInCrypto",
+      "posted_at": "2026-11-30T04:00:00Z",
+      "related_coin_ids": [],
+      "url": "https://beincrypto.com/aschenbrenner-predicts-trillion-ai-revenue-2027/"
+     },
+     {
+      "title": "KNC: How To Get Gas on a New Chain When You Swap Across Chains",
+      "type": "news",
+      "source": "Tree News",
+      "posted_at": "2026-11-30T03:56:34Z",
+      "related_coin_ids": [
+       "kyber-network-crystal"
+      ],
+      "url": "https://blog.kyberswap.com/how-to-get-gas-on-a-new-chain-when-you-swap-across-chains"
+     }
+    ]
+   }
+  },
+  {
+   "type": "think",
+   "text": "Counting which coins come up most in the latest headlines, then writing three bullets."
+  }
+ ],
+ "calls": {
+  "c1": {
+   "id": "c1",
+   "api": "coingecko",
+   "method": "GET",
+   "path": "/global",
+   "status": 200,
+   "ms": 488,
+   "xray": "market",
+   "response": {
+    "total_market_cap_usd": 2069802045368,
+    "total_volume_24h_usd": 59330307507,
+    "market_cap_change_24h_pct": -2.41,
+    "dominance": [
+     {
+      "symbol": "BTC",
+      "pct": 58.68
+     },
+     {
+      "symbol": "ETH",
+      "pct": 9.92
+     },
+     {
+      "symbol": "USDT",
+      "pct": 8.38
+     },
+     {
+      "symbol": "BNB",
+      "pct": 3.54
+     }
+    ],
+    "active_coins": 21160,
+    "updated_at": "2026-11-30T05:06:35.000Z"
+   }
+  },
+  "c2": {
+   "id": "c2",
+   "api": "coingecko",
+   "method": "GET",
+   "path": "/coins/top_gainers_losers?vs_currency=usd&duration=24h&top_coins=1000",
+   "status": 200,
+   "ms": 109,
+   "xray": "movers",
+   "response": {
+    "top_gainers": [
+     {
+      "id": "evaa-protocol",
+      "symbol": "EVAA",
+      "name": "EVAA Protocol",
+      "market_cap_rank": 284,
+      "price_usd": 11.855163,
+      "change_pct": 574.04
+     },
+     {
+      "id": "fight-2",
+      "symbol": "FIGHT",
+      "name": "FIGHT",
+      "market_cap_rank": 582,
+      "price_usd": 0.014132,
+      "change_pct": 380.18
+     },
+     {
+      "id": "pumpchan",
+      "symbol": "PUMPCHAN",
+      "name": "PumpChan",
+      "market_cap_rank": 592,
+      "price_usd": 0.028011,
+      "change_pct": 125.71
+     },
+     {
+      "id": "pact-2",
+      "symbol": "PACT",
+      "name": "PACT",
+      "market_cap_rank": 995,
+      "price_usd": 0.00028,
+      "change_pct": 76.2
+     },
+     {
+      "id": "montra",
+      "symbol": "MONTRA",
+      "name": "Montra",
+      "market_cap_rank": 685,
+      "price_usd": 0.024922,
+      "change_pct": 56.54
+     },
+     {
+      "id": "euler",
+      "symbol": "EUL",
+      "name": "Euler",
+      "market_cap_rank": 635,
+      "price_usd": 1.055078,
+      "change_pct": 55.92
+     },
+     {
+      "id": "rain",
+      "symbol": "RAIN",
+      "name": "Rain",
+      "market_cap_rank": 38,
+      "price_usd": 0.003101,
+      "change_pct": 50.87
+     },
+     {
+      "id": "cash-cat",
+      "symbol": "CASHCAT",
+      "name": "Cash Cat",
+      "market_cap_rank": 361,
+      "price_usd": 0.057207,
+      "change_pct": 34.54
+     },
+     {
+      "id": "impossible-cloud-network-token",
+      "symbol": "ICNT",
+      "name": "Impossible Cloud Network Token",
+      "market_cap_rank": 266,
+      "price_usd": 0.335691,
+      "change_pct": 31.64
+     },
+     {
+      "id": "bitway",
+      "symbol": "BTW",
+      "name": "Bitway",
+      "market_cap_rank": 33,
+      "price_usd": 1.668295,
+      "change_pct": 30.99
+     }
+    ],
+    "top_losers": [
+     {
+      "id": "o1-exchange",
+      "symbol": "O",
+      "name": "o1.exchange",
+      "market_cap_rank": 256,
+      "price_usd": 0.551841,
+      "change_pct": -34.04
+     },
+     {
+      "id": "manadia",
+      "symbol": "UMXM",
+      "name": "Manadia",
+      "market_cap_rank": 398,
+      "price_usd": 0.002439,
+      "change_pct": -25.24
+     },
+     {
+      "id": "world-liberty-financial",
+      "symbol": "WLFI",
+      "name": "World Liberty Financial",
+      "market_cap_rank": 105,
+      "price_usd": 0.01379,
+      "change_pct": -18.44
+     },
+     {
+      "id": "xphere",
+      "symbol": "XP",
+      "name": "Xphere",
+      "market_cap_rank": 858,
+      "price_usd": 0.005017,
+      "change_pct": -17.17
+     },
+     {
+      "id": "orbio-so",
+      "symbol": "ORBIO",
+      "name": "Orbio.so",
+      "market_cap_rank": 892,
+      "price_usd": 0.015346,
+      "change_pct": -16.67
+     },
+     {
+      "id": "antfun",
+      "symbol": "ANTFUN",
+      "name": "AntFun",
+      "market_cap_rank": 944,
+      "price_usd": 0.0069,
+      "change_pct": -14.85
+     },
+     {
+      "id": "lab",
+      "symbol": "LAB",
+      "name": "LAB",
+      "market_cap_rank": 624,
+      "price_usd": 0.033273,
+      "change_pct": -13.9
+     },
+     {
+      "id": "gno-land",
+      "symbol": "GNOT",
+      "name": "Gno.land",
+      "market_cap_rank": 890,
+      "price_usd": 0.046028,
+      "change_pct": -13.24
+     },
+     {
+      "id": "momentum-3",
+      "symbol": "MMT",
+      "name": "Momentum",
+      "market_cap_rank": 611,
+      "price_usd": 0.12934,
+      "change_pct": -11.59
+     },
+     {
+      "id": "humanity",
+      "symbol": "H",
+      "name": "Humanity",
+      "market_cap_rank": 793,
+      "price_usd": 0.00828,
+      "change_pct": -10.96
+     }
+    ]
+   }
+  },
+  "c3": {
+   "id": "c3",
+   "api": "coingecko",
+   "method": "GET",
+   "path": "/search/trending",
+   "status": 200,
+   "ms": 81,
+   "xray": "trending",
+   "response": [
+    {
+     "id": "evaa-protocol",
+     "symbol": "EVAA",
+     "name": "EVAA Protocol",
+     "market_cap_rank": 282,
+     "price_usd": 11.690821,
+     "change_24h_pct": 690.11
+    },
+    {
+     "id": "world-liberty-financial",
+     "symbol": "WLFI",
+     "name": "World Liberty Financial",
+     "market_cap_rank": 106,
+     "price_usd": 0.013741,
+     "change_24h_pct": -21.43
+    },
+    {
+     "id": "pudgy-penguins",
+     "symbol": "PENGU",
+     "name": "Pudgy Penguins",
+     "market_cap_rank": 129,
+     "price_usd": 0.004344,
+     "change_24h_pct": 1.72
+    },
+    {
+     "id": "lighter",
+     "symbol": "LIT",
+     "name": "Lighter",
+     "market_cap_rank": 81,
+     "price_usd": 2.852995,
+     "change_24h_pct": 12.03
+    },
+    {
+     "id": "bitcoin",
+     "symbol": "BTC",
+     "name": "Bitcoin",
+     "market_cap_rank": 1,
+     "price_usd": 60385.05337,
+     "change_24h_pct": 1.78
+    },
+    {
+     "id": "pearl-2",
+     "symbol": "PEARL",
+     "name": "Pearl",
+     "market_cap_rank": 86,
+     "price_usd": 1.619231,
+     "change_24h_pct": -4.01
+    },
+    {
+     "id": "bittensor",
+     "symbol": "TAO",
+     "name": "Bittensor",
+     "market_cap_rank": 39,
+     "price_usd": 185.22661,
+     "change_24h_pct": 2.6
+    },
+    {
+     "id": "monero",
+     "symbol": "XMR",
+     "name": "Monero",
+     "market_cap_rank": 14,
+     "price_usd": 413.763676,
+     "change_24h_pct": -1.01
+    },
+    {
+     "id": "zcash",
+     "symbol": "ZEC",
+     "name": "Zcash",
+     "market_cap_rank": 11,
+     "price_usd": 770.898495,
+     "change_24h_pct": 6.13
+    },
+    {
+     "id": "fight-2",
+     "symbol": "FIGHT",
+     "name": "FIGHT",
+     "market_cap_rank": 569,
+     "price_usd": 0.013462,
+     "change_24h_pct": 358.04
+    },
+    {
+     "id": "usd1-wlfi",
+     "symbol": "USD1",
+     "name": "USD1",
+     "market_cap_rank": 34,
+     "price_usd": 0.998618,
+     "change_24h_pct": 0.02
+    },
+    {
+     "id": "near",
+     "symbol": "NEAR",
+     "name": "NEAR Protocol",
+     "market_cap_rank": 23,
+     "price_usd": 2.988045,
+     "change_24h_pct": 1.65
+    },
+    {
+     "id": "kinetiq",
+     "symbol": "KNTQ",
+     "name": "Kinetiq",
+     "market_cap_rank": 249,
+     "price_usd": 0.245518,
+     "change_24h_pct": 24.23
+    },
+    {
+     "id": "injective-protocol",
+     "symbol": "INJ",
+     "name": "Injective",
+     "market_cap_rank": 89,
+     "price_usd": 6.05937,
+     "change_24h_pct": -2.03
+    },
+    {
+     "id": "derive",
+     "symbol": "DRV",
+     "name": "Derive",
+     "market_cap_rank": 109,
+     "price_usd": 0.372915,
+     "change_24h_pct": 7.13
+    }
+   ]
+  },
+  "c4": {
+   "id": "c4",
+   "api": "coingecko",
+   "method": "GET",
+   "path": "/news?per_page=20&page=1",
+   "status": 200,
+   "ms": 86,
+   "xray": "news",
+   "response": [
+    {
+     "title": "WEF: The Future Leaders Outlook",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T05:00:13Z",
+     "related_coin_ids": [],
+     "url": "https://www.weforum.org/publications/the-future-leaders-outlook"
+    },
+    {
+     "title": "WEF: A Smart Mix for Forest Protection: The Role of Demand-Side Measures in Commodity Supply Chains",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T05:00:12Z",
+     "related_coin_ids": [],
+     "url": "https://www.weforum.org/publications/a-smart-mix-for-forest-protection-the-role-of-demand-side-measures-in-commodity-supply-chains"
+    },
+    {
+     "title": "Why is Hyperliquid price going up today?",
+     "type": "news",
+     "source": "Crypto.news",
+     "posted_at": "2026-11-30T04:56:17Z",
+     "related_coin_ids": [
+      "hyperliquid"
+     ],
+     "url": "https://crypto.news/why-is-hyperliquid-price-going-up-today/"
+    },
+    {
+     "title": "Cathie Wood calls Bitcoin antifragile as AI hacking fears grow",
+     "type": "news",
+     "source": "Crypto Briefing",
+     "posted_at": "2026-11-30T04:47:14Z",
+     "related_coin_ids": [
+      "bitcoin"
+     ],
+     "url": "https://cryptobriefing.com/cathie-wood-bitcoin-antifragile-ai-hackers/"
+    },
+    {
+     "title": "COINTELEGRAPH: Buda says hacker accessed 190K customers' data by guessing a password",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T04:45:26Z",
+     "related_coin_ids": [],
+     "url": "https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password"
+    },
+    {
+     "title": "Buda says hacker accessed 190K customers’ data by guessing a password",
+     "type": "news",
+     "source": "Cointelegraph",
+     "posted_at": "2026-11-30T04:44:54Z",
+     "related_coin_ids": [],
+     "url": "https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound"
+    },
+    {
+     "title": "XRP Bulls vs Bears: One Analyst Warns of New Lows, Another Says the Bottom Is Already In",
+     "type": "news",
+     "source": "CryptoPotato",
+     "posted_at": "2026-11-30T04:41:44Z",
+     "related_coin_ids": [
+      "ripple",
+      "bulls-vs-bears"
+     ],
+     "url": "https://cryptopotato.com/xrp-bulls-vs-bears-one-analyst-warns-of-new-lows-another-says-the-bottom-is-already-in/"
+    },
+    {
+     "title": "두나무앤파트너스 디지털 자산 보유수량 안내 (2026년 11월)",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T04:32:06Z",
+     "related_coin_ids": [],
+     "url": "https://upbit.com/service_center/notice?id=6844"
+    },
+    {
+     "title": "Fidelity adds LINK, AAVE, UNI to crypto platform, SBI launches Solana venture",
+     "type": "news",
+     "source": "COINTURK NEWS",
+     "posted_at": "2026-11-30T04:21:22Z",
+     "related_coin_ids": [
+      "aave",
+      "solana",
+      "monero",
+      "ripple",
+      "chainlink",
+      "uniswap"
+     ],
+     "url": "https://en.coin-turk.com/fidelity-adds-link-aave-uni-to-crypto-platform-sbi-launches-solana-venture/?utm_source=rss&utm_medium=rss&utm_campaign=fidelity-adds-link-aave-uni-to-crypto-platform-sbi-launches-solana-venture"
+    },
+    {
+     "title": "Bitcoin climbs back above $60,000 as AI stocks rebound",
+     "type": "news",
+     "source": "Crypto Briefing",
+     "posted_at": "2026-11-30T04:20:39Z",
+     "related_coin_ids": [
+      "bitcoin"
+     ],
+     "url": "https://cryptobriefing.com/bitcoin-back-above-60000-ai-stocks-rebound/"
+    },
+    {
+     "title": "TIMES OF INDIA: Cyberattack exposes personal data of 190,000 crypto exchange users in 3 countries",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T04:17:36Z",
+     "related_coin_ids": [],
+     "url": "https://timesofindia.indiatimes.com/technology/tech-news/cyberattack-exposes-personal-data-of-190000-crypto-exchange-users-in-3-countries/articleshow/136281269.cms"
+    },
+    {
+     "title": "Buda crypto exchange discloses data breach affecting nearly 190,000 people",
+     "type": "news",
+     "source": "Crypto.news",
+     "posted_at": "2026-11-30T04:17:00Z",
+     "related_coin_ids": [],
+     "url": "https://crypto.news/buda-crypto-exchange-discloses-data-breach-affecting-nearly-190000-people/"
+    },
+    {
+     "title": "Coinbase CEO sees regulatory progress, adoption boosting crypto industry",
+     "type": "news",
+     "source": "Crypto Briefing",
+     "posted_at": "2026-11-30T04:15:41Z",
+     "related_coin_ids": [],
+     "url": "https://cryptobriefing.com/coinbase-ceo-sees-regulatory-progress-adoption-boosting-crypto-industry/"
+    },
+    {
+     "title": "Bitcoin climbs back above $60,000 as AI rebound lifts Asian stocks",
+     "type": "news",
+     "source": "CoinDesk",
+     "posted_at": "2026-11-30T04:15:23Z",
+     "related_coin_ids": [
+      "bitcoin",
+      "zcash",
+      "hyperliquid"
+     ],
+     "url": "https://www.coindesk.com/markets/2026/11/30/bitcoin-climbs-back-above-usd60-000-as-ai-rebound-lifts-asian-stocks"
+    },
+    {
+     "title": "WSJ: World Liberty Financial's main token crashed more than 50% to a record low before recovering slightly, in a blow to the Trump family's crypto venture",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T04:08:13Z",
+     "related_coin_ids": [
+      "world-liberty-financial"
+     ],
+     "url": "https://www.wsj.com/finance/currencies/world-liberty-crypto-token-crashes-50-in-fresh-blow-to-trump-venture-c467a1c0"
+    },
+    {
+     "title": "Kuwait seizes 362 crypto mining devices in raids across five homes",
+     "type": "news",
+     "source": "Crypto.news",
+     "posted_at": "2026-11-30T04:05:16Z",
+     "related_coin_ids": [],
+     "url": "https://crypto.news/kuwait-seizes-362-crypto-mining-devices-in-raids-across-five-homes/"
+    },
+    {
+     "title": "Microsoft paper finds LLM judges swayed by style over substance",
+     "type": "news",
+     "source": "Crypto Briefing",
+     "posted_at": "2026-11-30T04:03:36Z",
+     "related_coin_ids": [],
+     "url": "https://cryptobriefing.com/microsoft-llm-judges-style-bias-study/"
+    },
+    {
+     "title": "Cathie Wood: Bitcoin Is an Antifragile Asset, and Its Open-Source Ecosystem Is Better Than Banks at Defending Against AI Hackers",
+     "type": "news",
+     "source": "PANews (EN)",
+     "posted_at": "2026-11-30T04:03:01Z",
+     "related_coin_ids": [
+      "bitcoin"
+     ],
+     "url": "https://www.panewslab.com/en/articles/01a22a9e-d4ae-7195-bb7e-5a6e8c5dccbc"
+    },
+    {
+     "title": "Leopold Aschenbrenner Predicts $1 Trillion AI Revenue by 2027 After His Fund Lost 65%",
+     "type": "news",
+     "source": "BeInCrypto",
+     "posted_at": "2026-11-30T04:00:00Z",
+     "related_coin_ids": [],
+     "url": "https://beincrypto.com/aschenbrenner-predicts-trillion-ai-revenue-2027/"
+    },
+    {
+     "title": "KNC: How To Get Gas on a New Chain When You Swap Across Chains",
+     "type": "news",
+     "source": "Tree News",
+     "posted_at": "2026-11-30T03:56:34Z",
+     "related_coin_ids": [
+      "kyber-network-crystal"
+     ],
+     "url": "https://blog.kyberswap.com/how-to-get-gas-on-a-new-chain-when-you-swap-across-chains"
+    }
+   ]
+  }
+ },
+ "brief": [
+  {
+   "stats": [
+    {
+     "label": "Total market cap",
+     "value": "{{c1|$2.07T}}"
+    },
+    {
+     "label": "24h change",
+     "value": "{{c1|-2.41%}}",
+     "tone": "down"
+    },
+    {
+     "label": "24h volume",
+     "value": "{{c1|$59.33B}}"
+    },
+    {
+     "label": "BTC dominance",
+     "value": "{{c1|58.7%}}"
+    }
+   ]
+  },
+  {
+   "ul": [
+    "Total crypto market cap is {{c1|$2.07T}}, {{c1|-2.41%}} in 24 hours. BTC is {{c1|58.7%}} and ETH is {{c1|9.9%}} of it.",
+    "Biggest moves among the top 1,000 coins: **EVAA** {{c2|+574.04%}} and **FIGHT** {{c2|+380.18%}} up, **O** {{c2|-34.04%}} down. Most searched on Coingecko: **EVAA**, **WLFI** and **PENGU**.",
+    "In the news, Bitcoin comes up in {{c4|4}} of the last {{c4|20}} headlines, more than any other coin. Latest: “Cathie Wood calls Bitcoin antifragile as AI hacking fears grow” (Crypto Briefing)."
+   ]
+  },
+  {
+   "coins": [
+    {
+     "symbol": "EVAA",
+     "name": "EVAA Protocol",
+     "change_pct": 574.04,
+     "rank": "{{c2|#284}}",
+     "change": "{{c2|+574.04%}}"
+    },
+    {
+     "symbol": "FIGHT",
+     "name": "FIGHT",
+     "change_pct": 380.18,
+     "rank": "{{c2|#582}}",
+     "change": "{{c2|+380.18%}}"
+    },
+    {
+     "symbol": "PUMPCHAN",
+     "name": "PumpChan",
+     "change_pct": 125.71,
+     "rank": "{{c2|#592}}",
+     "change": "{{c2|+125.71%}}"
+    },
+    {
+     "symbol": "O",
+     "name": "o1.exchange",
+     "change_pct": -34.04,
+     "rank": "{{c2|#256}}",
+     "change": "{{c2|-34.04%}}"
+    },
+    {
+     "symbol": "UMXM",
+     "name": "Manadia",
+     "change_pct": -25.24,
+     "rank": "{{c2|#398}}",
+     "change": "{{c2|-25.24%}}"
+    },
+    {
+     "symbol": "WLFI",
+     "name": "World Liberty Financial",
+     "change_pct": -18.44,
+     "rank": "{{c2|#105}}",
+     "change": "{{c2|-18.44%}}"
+    }
+   ],
+   "label": "Top gainers and losers · 24h"
+  },
+  {
+   "note": "Information only, not financial advice."
+  }
+ ],
+ "duration_ms": 767
+}

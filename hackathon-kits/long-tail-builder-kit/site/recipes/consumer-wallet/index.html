@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet interface · Long Tail Builder Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/kit.css">
+  <link rel="stylesheet" href="./recipe.css">
+</head>
+<body>
+  <header data-kit-nav></header>
+  <main class="wrap">
+    <div data-recipe-shell="consumer-wallet"></div>
+
+    <!-- RECIPE DEMO: owned by this recipe. Mark data-powered elements with data-xray="<id>" from ./xray.json -->
+    <section id="demo" class="demo-frame cw">
+      <div class="cw-top" data-xray="lookup">
+        <form class="cw-search" id="cw-form" autocomplete="off">
+          <label class="sr-only" for="cw-address">Wallet address</label>
+          <input id="cw-address" name="address" type="text" spellcheck="false" inputmode="text"
+                 placeholder="Paste a Solana or EVM wallet address">
+          <button class="btn btn-primary" type="submit">View wallet</button>
+          <button class="btn btn-ghost" type="button" id="cw-phantom" title="Read-only: the page only asks Phantom for your address">
+            <svg width="16" height="16" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#ab9ff2"/><path fill="#fff" d="M55.6 82.6C50.6 90.3 42.2 100 31 100c-5.3 0-10.4-2.2-10.4-11.7 0-24.1 32.9-61.4 63.4-61.4 17.4 0 24.3 12 24.3 25.7 0 17.5-11.4 37.6-22.7 37.6-3.6 0-5.3-2-5.3-5.1 0-.8.1-1.7.4-2.6-3.9 6.6-11.3 12.7-18.3 12.7-5.1 0-7.6-3.2-7.6-7.6 0-1.6.3-3.3.9-5zm34.8-22.7c0 3.9 2.3 5.9 4.9 5.9 2.6 0 4.9-2 4.9-5.9 0-3.8-2.3-5.8-4.9-5.8-2.6 0-4.9 2-4.9 5.8zm-14 0c0 3.9 2.3 5.9 4.9 5.9 2.6 0 4.9-2 4.9-5.9 0-3.8-2.3-5.8-4.9-5.8-2.6 0-4.9 2-4.9 5.8z"/></svg>
+            <span>Connect Phantom</span>
+          </button>
+        </form>
+        <div class="cw-presets" id="cw-presets"><span class="small muted">Try a real wallet:</span></div>
+      </div>
+      <div class="cw-status" id="cw-status" role="status" aria-live="polite"></div>
+      <div class="cw-body" id="cw-body"></div>
+    </section>
+
+    <div data-recipe-footer="consumer-wallet"></div>
+  </main>
+  <footer data-kit-footer></footer>
+
+  <script type="module" src="../../shared/layout.js"></script>
+  <script type="module" src="../../shared/recipe-shell.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

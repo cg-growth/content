@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokenized stocks on Solana · Long Tail Builder Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/kit.css">
+  <link rel="stylesheet" href="./recipe.css">
+</head>
+<body>
+  <!-- one gradient for every Solana mark on the page -->
+  <svg class="rwa-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="rwa-sol-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs></svg>
+
+  <header data-kit-nav></header>
+  <main class="wrap">
+    <div data-recipe-shell="rwa-analytics"></div>
+
+    <!-- RECIPE DEMO: owned by this recipe. Mark data-powered elements with data-xray="<id>" from ./xray.json -->
+    <section id="demo" class="demo-frame rwa">
+      <div class="rwa-top">
+        <p class="small muted">Every figure comes from a Coingecko endpoint, linked in each section, except the three public benchmarks in section 1, which cite their source.</p>
+        <span id="rwa-source" class="badge badge-live">Live data</span>
+      </div>
+
+      <!-- 1. share tokenized -->
+      <section class="rwa-block" aria-labelledby="h-share">
+        <div class="rwa-head"><span class="rwa-num">1</span><div><h3 id="h-share">Share of gold, equities and money that is tokenized</h3><p class="small muted">Category market caps from the Coingecko endpoint <a class="ep" href="https://docs.coingecko.com/reference/coins-categories" target="_blank" rel="noopener">/coins/categories</a>, divided by public benchmarks. Gold history from <a class="ep" href="https://docs.coingecko.com/reference/rwas-id-market-chart" target="_blank" rel="noopener">/rwas/{id}/market_chart</a>.</p></div></div>
+        <div id="m-share" data-xray="tokenized-share"></div>
+      </section>
+
+      <!-- 2. issuers of one asset -->
+      <section class="rwa-block" aria-labelledby="h-issuers">
+        <div class="rwa-head"><span class="rwa-num">2</span><div><h3 id="h-issuers">Every issuer of the same asset</h3><p class="small muted">The Coingecko endpoint <a class="ep" href="https://docs.coingecko.com/reference/rwas-id" target="_blank" rel="noopener">/rwas/{id}</a> groups each issuer's token for one stock, ETF or commodity. <a class="ep" href="https://docs.coingecko.com/reference/coins-markets" target="_blank" rel="noopener">/coins/markets</a> adds each token's market cap, and <a class="ep" href="https://docs.coingecko.com/reference/rwas-id-market-chart" target="_blank" rel="noopener">/rwas/{id}/market_chart</a> the combined history.</p></div></div>
+        <div id="asset-picker" class="pick-row" role="group" aria-label="Asset"></div>
+        <div class="asset-card">
+          <div id="m-summary" class="mod" data-xray="asset-summary"></div>
+          <div id="m-chart" class="mod" data-xray="rwa-chart"></div>
+          <div id="m-issuers" class="mod" data-xray="issuers"></div>
+        </div>
+      </section>
+
+      <!-- 3. where it trades -->
+      <section class="rwa-block" aria-labelledby="h-trade">
+        <div class="rwa-head"><span class="rwa-num">3</span><div><h3 id="h-trade">Where it trades, Solana first</h3><p class="small muted">Solana pools from the Coingecko endpoint <a class="ep" href="https://docs.coingecko.com/reference/top-pools-contract-address" target="_blank" rel="noopener">/onchain/networks/solana/tokens/{address}/pools</a>. Every CEX and DEX market for all issuers from <a class="ep" href="https://docs.coingecko.com/reference/rwas-id-tickers" target="_blank" rel="noopener">/rwas/{id}/tickers</a>.</p></div></div>
+        <div id="sol-picker" class="sol-picker"></div>
+        <div id="m-pools" class="mod" data-xray="sol-pools"></div>
+        <div id="m-venues" class="mod" data-xray="venues"></div>
+      </section>
+
+      <!-- 4. holders and trades on Solana -->
+      <section class="rwa-block" aria-labelledby="h-depth">
+        <div class="rwa-head"><span class="rwa-num">4</span><div><h3 id="h-depth">Holders and trades on Solana</h3><p class="small muted">From the Coingecko endpoints <a class="ep" href="https://docs.coingecko.com/reference/token-info-contract-address" target="_blank" rel="noopener">/onchain/networks/solana/tokens/{address}/info</a> and <a class="ep" href="https://docs.coingecko.com/reference/token-trades-contract-address" target="_blank" rel="noopener">/trades</a>. The trades list refreshes every few seconds while you are looking at it.</p></div></div>
+        <div class="rwa-split depth">
+          <div id="m-holders" class="mod" data-xray="holders"></div>
+          <div id="m-trades" class="mod" data-xray="trades"></div>
+        </div>
+      </section>
+
+      <!-- 5. moves while the US market is closed -->
+      <section class="rwa-block" aria-labelledby="h-off">
+        <div class="rwa-head"><span class="rwa-num">5</span><div><h3 id="h-off">Price moves while the US market is closed</h3><p class="small muted">Hourly prices from the Coingecko endpoint <a class="ep" href="https://docs.coingecko.com/reference/coins-id-market-chart" target="_blank" rel="noopener">/coins/{id}/market_chart</a>, split by NYSE session.</p></div></div>
+        <div id="m-offhours" class="mod" data-xray="offhours"></div>
+      </section>
+
+      <!-- 6. issuer ranking -->
+      <section class="rwa-block" aria-labelledby="h-lb">
+        <div class="rwa-head"><span class="rwa-num">6</span><div><h3 id="h-lb">Issuers by tokenized market cap</h3><p class="small muted">The Coingecko endpoint <a class="ep" href="https://docs.coingecko.com/reference/rwas-issuers-list" target="_blank" rel="noopener">/rwas/issuers/list</a>, then one <a class="ep" href="https://docs.coingecko.com/reference/rwas-issuers-id" target="_blank" rel="noopener">/rwas/issuers/{id}</a> call per issuer, about 35 calls in all.</p></div></div>
+        <div id="m-leaderboard" class="mod" data-xray="leaderboard">
+          <div class="row"><button id="lb-load" type="button" class="btn btn-primary btn-sm">Load all issuers</button><span id="lb-progress" class="small muted mono" aria-live="polite"></span></div>
+        </div>
+      </section>
+
+      <p class="rwa-more small muted"><a href="https://rwastats.xyz" target="_blank" rel="noopener">RWAStats ↗</a> is a fuller site built on the same endpoints, with yields, rates and price-gap views from other sources.</p>
+    </section>
+
+    <div data-recipe-footer="rwa-analytics"></div>
+  </main>
+  <footer data-kit-footer></footer>
+
+  <script type="module" src="../../shared/layout.js"></script>
+  <script type="module" src="../../shared/recipe-shell.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "long-tail-trading-screener",
+  "private": true,
+  "type": "module",
+  "description": "Trading screener recipe from the Long Tail Builder Kit. No dependencies.",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "screen": "node --env-file=live/.env live/run.js",
+    "screen:dry": "node --env-file=live/.env live/run.js --dry-run"
+  }
+}

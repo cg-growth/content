@@ -1,0 +1,137 @@
+{
+  "tokenized-share": {
+    "title": "Share of gold, equities and money that is tokenized",
+    "why": "One call returns the market cap of every Coingecko category. Sum the tokenized ones and divide by a public benchmark. Gold's benchmark is valued at the live tokenized gold price from /rwas/gold.",
+    "calls": [
+      {
+        "path": "/coins/categories",
+        "params": "ids used: tokenized-gold, tokenized-stock, stablecoins, tokenized-treasuries",
+        "docs": "https://docs.coingecko.com/reference/coins-categories"
+      },
+      {
+        "path": "/rwas/gold",
+        "params": "tokenized_market_data=true",
+        "docs": "https://docs.coingecko.com/reference/rwas-id"
+      },
+      {
+        "path": "/rwas/gold/market_chart",
+        "params": "days=max&interval=daily (tokenized gold market cap history)",
+        "docs": "https://docs.coingecko.com/reference/rwas-id-market-chart"
+      }
+    ],
+    "source": "Benchmarks: World Gold Council (above-ground gold), SIFMA (global equity market cap), StreetStats via Yahoo Finance (M2)"
+  },
+  "asset-summary": {
+    "title": "One id for the whole asset",
+    "why": "/rwas/{id} groups every issuer's token for the same underlying and returns one aggregated price, market cap and volume. Tokens with a Solana mint show the Solana mark.",
+    "calls": [
+      {
+        "path": "/rwas/{id}",
+        "params": "tokens=true&tokenized_market_data=true",
+        "docs": "https://docs.coingecko.com/reference/rwas-id"
+      }
+    ]
+  },
+  "issuers": {
+    "title": "Every issuer of the same stock, side by side",
+    "why": "tokens=true lists each issuer's token with its chains and contract addresses. One /coins/markets call with all those ids adds each token's own market cap and price.",
+    "calls": [
+      {
+        "path": "/rwas/{id}",
+        "params": "tokens=true&tokenized_market_data=true",
+        "docs": "https://docs.coingecko.com/reference/rwas-id"
+      },
+      {
+        "path": "/coins/markets",
+        "params": "vs_currency=usd&ids=<every token id>",
+        "docs": "https://docs.coingecko.com/reference/coins-markets"
+      }
+    ]
+  },
+  "rwa-chart": {
+    "title": "Price and market cap history, all issuers combined",
+    "why": "Pre-aggregated across every issuer, so you don't sum per-token charts yourself. One call with days=max covers every range button.",
+    "calls": [
+      {
+        "path": "/rwas/{id}/market_chart",
+        "params": "days=max&interval=daily (one call; the page slices 30D, 90D, 1Y and Max)",
+        "docs": "https://docs.coingecko.com/reference/rwas-id-market-chart"
+      }
+    ]
+  },
+  "sol-pools": {
+    "title": "Solana pools for the chosen token",
+    "why": "The Solana mint comes from the token's platforms in /rwas/{id}. One onchain call lists every Solana pool with liquidity, volume and trade counts. include=base_token,quote_token,dex adds both token logos (image_url) and the DEX name; the DEX logo comes from the venue list below.",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/{address}/pools",
+        "params": "include=base_token,quote_token,dex",
+        "docs": "https://docs.coingecko.com/reference/top-pools-contract-address"
+      }
+    ]
+  },
+  "venues": {
+    "title": "Every market, every issuer, one call",
+    "why": "Combined CEX and DEX tickers for all of the asset's tokens. Each ticker has a coin_id for the issuer and a market logo, and DEX tickers carry the mint as base, so Solana markets are easy to pin to the top. A second /coins/markets call returns the logos of the quote coins (USDC, SOL and so on).",
+    "calls": [
+      {
+        "path": "/rwas/{id}/tickers",
+        "params": "order=volume_desc",
+        "docs": "https://docs.coingecko.com/reference/rwas-id-tickers"
+      },
+      {
+        "path": "/coins/markets",
+        "params": "vs_currency=usd&ids=<quote coin ids> (logos only)",
+        "docs": "https://docs.coingecko.com/reference/coins-markets"
+      }
+    ]
+  },
+  "holders": {
+    "title": "Holders and concentration on Solana",
+    "why": "Token info returns the holder count, the top-10 share and the rest of the distribution, plus GT Score and mint and freeze authority.",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/{address}/info",
+        "docs": "https://docs.coingecko.com/reference/token-info-contract-address"
+      }
+    ]
+  },
+  "trades": {
+    "title": "What is trading right now",
+    "why": "The latest DEX trades across every Solana pool for the token: side, size, USD value, DEX and transaction. The page polls this endpoint every 5 seconds through its own proxy route while the section is on screen, and stops after 3 minutes without activity. In the review artifact it replays saved trades instead.",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/{address}/trades",
+        "params": "per_page=50, polled every 5 s via /api/cg-live",
+        "docs": "https://docs.coingecko.com/reference/token-trades-contract-address"
+      }
+    ]
+  },
+  "offhours": {
+    "title": "Price moves while the US market is closed",
+    "why": "30 days of hourly prices for the token. Each hour is tagged by NYSE session in the browser, so you can see how much it moves while the stock market is shut.",
+    "calls": [
+      {
+        "path": "/coins/{id}/market_chart",
+        "params": "vs_currency=usd&days=30 (2 to 90 days returns hourly points)",
+        "docs": "https://docs.coingecko.com/reference/coins-id-market-chart"
+      }
+    ],
+    "source": "NYSE trading hours and 2026 holidays, hard-coded in calls.js"
+  },
+  "leaderboard": {
+    "title": "Issuers by tokenized market cap",
+    "why": "The issuer list has ids and names only, so the ranking makes one call per issuer for market cap, 24h change, volume, its token list and its logo (the image field). It loads on demand to save calls.",
+    "calls": [
+      {
+        "path": "/rwas/issuers/list",
+        "docs": "https://docs.coingecko.com/reference/rwas-issuers-list"
+      },
+      {
+        "path": "/rwas/issuers/{id}",
+        "params": "one call per issuer, 4 at a time",
+        "docs": "https://docs.coingecko.com/reference/rwas-issuers-id"
+      }
+    ]
+  }
+}

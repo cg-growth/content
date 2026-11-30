@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>24/7 market agent · Long Tail Builder Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/kit.css">
+  <link rel="stylesheet" href="./recipe.css">
+</head>
+<body>
+  <header data-kit-nav></header>
+  <main class="wrap">
+    <div data-recipe-shell="market-agent"></div>
+
+    <!-- RECIPE DEMO: owned by this recipe. Mark data-powered elements with data-xray="<id>" from ./xray.json -->
+    <section id="demo" class="demo-frame ma" aria-label="Recorded agent runs">
+      <div class="ma-head">
+        <div class="ma-title">
+          <span class="ma-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/></svg></span>
+          <div>
+            <strong>Market agent</strong>
+            <span class="ma-status small muted" id="ma-status" aria-live="polite">Loading the recorded run…</span>
+          </div>
+        </div>
+        <div class="ma-meta">
+          <span class="chip" id="ma-wallet" title="Preset wallet">Solana wallet</span>
+          <span class="badge badge-recorded" id="ma-recorded">Recorded</span>
+        </div>
+      </div>
+
+      <div class="ma-qs" data-xray="presets" role="group" aria-label="Preset questions" id="ma-qs"></div>
+
+      <div class="ma-body">
+        <!-- side panel first in the DOM so the X-ray tour lands on the portfolio card; CSS puts it on the right -->
+        <aside class="ma-side">
+          <div class="ma-card" data-xray="holdings" id="ma-portfolio">
+            <div class="ma-card-head"><span class="tag">Portfolio</span><span class="small muted" id="ma-port-note"></span></div>
+            <div id="ma-port-body" class="small muted">Waiting for the agent to load the wallet.</div>
+          </div>
+          <div class="ma-card" id="ma-runinfo">
+            <div class="ma-card-head"><span class="tag">This run</span></div>
+            <dl class="ma-dl" id="ma-run-dl"></dl>
+          </div>
+        </aside>
+        <div class="ma-main">
+          <div class="ma-feed" id="ma-feed" tabindex="0" aria-label="Agent transcript"></div>
+          <div class="ma-controls">
+            <button class="btn btn-ghost btn-sm" type="button" id="ma-replay">Replay</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="ma-skip">Skip to the brief</button>
+            <span class="spacer"></span>
+            <span class="small muted ma-honest">Real Coingecko responses, saved on the date shown. The brief uses only those responses.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ma-byok" id="byok" aria-labelledby="byok-title">
+      <div class="ma-byok-intro">
+        <span class="tag">Live mode</span>
+        <h2 id="byok-title">Run the agent live with your own AI model API key</h2>
+        <p class="muted">Any question, any Solana wallet. Pick Anthropic, OpenAI, OpenRouter or Google Gemini and a model. The model runs from your browser with tool use, each tool calls a Coingecko endpoint, and the brief cites every call. On this page the Coingecko calls go through the kit's proxy, so you only need the AI model key. Nothing is recorded.</p>
+      </div>
+      <div class="ma-byok-grid">
+        <form class="ma-card ma-form" id="byok-form" data-xray="byok" autocomplete="off">
+          <p class="ma-warn" id="byok-preview-note" hidden>Live mode needs network access, which this preview blocks. It runs on the hosted kit and when you run the kit locally.</p>
+          <label class="ma-field">
+            <span>AI model provider</span>
+            <select id="byok-provider" name="byok-provider">
+              <option value="anthropic">Anthropic</option>
+              <option value="openai">OpenAI</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+          </label>
+          <label class="ma-field">
+            <span id="byok-key-label">Anthropic API key</span>
+            <input type="password" id="byok-key" name="byok-key" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" required>
+          </label>
+          <p class="small muted ma-keynote" id="byok-keynote">Held in this tab's memory only. It's never saved, and it goes only to api.anthropic.com. Use a key with a low spend limit: each question makes several model calls with tool use.</p>
+          <div class="ma-field">
+            <label for="byok-model">Model</label>
+            <select id="byok-model" name="byok-model"></select>
+            <input type="text" id="byok-model-custom" name="byok-model-custom" placeholder="Model ID" autocomplete="off" spellcheck="false" aria-label="Custom model ID" hidden>
+            <span class="small muted ma-modelnote" id="byok-model-note" aria-live="polite"></span>
+          </div>
+          <label class="ma-field">
+            <span>Solana wallet</span>
+            <input type="text" id="byok-wallet" name="byok-wallet" spellcheck="false" autocomplete="off" inputmode="text">
+          </label>
+          <label class="ma-field">
+            <span>Question</span>
+            <textarea id="byok-q" name="byok-q" rows="3" required>Which of my holdings are in today's news, and how have they moved since?</textarea>
+          </label>
+          <div class="chips ma-suggest" id="byok-suggest"></div>
+          <div class="ma-form-actions">
+            <button class="btn btn-primary btn-sm" type="submit" id="byok-run">Run the agent</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="byok-stop" hidden>Stop</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="byok-forget">Forget key</button>
+          </div>
+          <p class="small ma-error" id="byok-error" role="alert" hidden></p>
+        </form>
+        <div class="ma-card ma-live">
+          <div class="ma-card-head"><span class="tag">Live transcript</span><span class="small muted" id="byok-status"></span></div>
+          <div class="ma-feed ma-feed-live" id="byok-feed" tabindex="0" aria-label="Live agent transcript">
+            <p class="small muted ma-empty">No live run yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-recipe-footer="market-agent"></div>
+  </main>
+  <footer data-kit-footer></footer>
+
+  <script type="module" src="../../shared/layout.js"></script>
+  <script type="module" src="../../shared/recipe-shell.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

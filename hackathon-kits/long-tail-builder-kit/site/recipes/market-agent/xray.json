@@ -1,0 +1,148 @@
+{
+  "presets": {
+    "title": "Recorded runs, one per question",
+    "why": "A 24/7 agent needs an owner (whose wallet, whose alerts), so the hosted demo replays saved runs instead. Each question is a real run of the agent's tools against the live API, saved with every call's path, timing and a trimmed response.",
+    "calls": [],
+    "source": "Recordings in data/run-*.json, made by record/market-agent.mjs"
+  },
+  "holdings": {
+    "title": "Every holding, priced",
+    "why": "Solana isn't covered by the wallet balances endpoint yet, so balances come from the Solana RPC. A Coingecko endpoint then prices up to 50 tokens per call and returns each token's Coingecko coin ID, which is what links holdings to the news. The 24h chart uses the price history of the largest holdings.",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/multi/{addresses}",
+        "params": "up to 50 addresses per call",
+        "docs": "https://docs.coingecko.com/reference/tokens-data-contract-addresses"
+      },
+      {
+        "path": "/simple/price",
+        "params": "ids={coin_ids}&vs_currencies=usd&include_24hr_change=true",
+        "docs": "https://docs.coingecko.com/reference/simple-price"
+      },
+      {
+        "path": "/coins/{id}/market_chart",
+        "params": "vs_currency=usd&days=1",
+        "docs": "https://docs.coingecko.com/reference/coins-id-market-chart"
+      }
+    ],
+    "source": "Solana RPC (getBalance, getTokenAccountsByOwner)"
+  },
+  "news": {
+    "title": "Headlines linked to holdings",
+    "why": "Every news item and insight carries related_coin_ids. The agent matches them to the holdings' coin IDs, and asks the news endpoint for coin-specific news (coin_id) on the largest holdings. If insights return a 4xx on a key, the agent carries on with news.",
+    "calls": [
+      {
+        "path": "/news",
+        "params": "per_page=20&page={1..3}, or coin_id={id}",
+        "docs": "https://docs.coingecko.com/reference/news"
+      },
+      {
+        "path": "/insights",
+        "params": "per_page=20&page={1..2}",
+        "docs": "https://docs.coingecko.com/reference/insights"
+      }
+    ]
+  },
+  "price-since": {
+    "title": "How it moved since the headline",
+    "why": "One range call from the headline's posted_at to now. Within the last day the chart has 5-minute points. The dashed line marks the headline.",
+    "calls": [
+      {
+        "path": "/coins/{id}/market_chart/range",
+        "params": "vs_currency=usd&from={posted_at}&to={now}",
+        "docs": "https://docs.coingecko.com/reference/coins-id-market-chart-range"
+      }
+    ]
+  },
+  "market": {
+    "title": "The whole market, in one call",
+    "why": "Total market cap, volume, 24h change and dominance, so the agent can say whether the wallet beat or lagged the market.",
+    "calls": [
+      {
+        "path": "/global",
+        "docs": "https://docs.coingecko.com/reference/crypto-global"
+      },
+      {
+        "path": "/simple/price",
+        "params": "ids={coin_ids}&include_market_cap=true&include_24hr_change=true",
+        "docs": "https://docs.coingecko.com/reference/simple-price"
+      }
+    ]
+  },
+  "movers": {
+    "title": "Today's biggest movers",
+    "why": "Top gainers and losers among the top 1,000 coins by market cap, for any window from 1h to 30d.",
+    "calls": [
+      {
+        "path": "/coins/top_gainers_losers",
+        "params": "vs_currency=usd&duration=24h&top_coins=1000",
+        "docs": "https://docs.coingecko.com/reference/coins-top-gainers-losers"
+      }
+    ]
+  },
+  "trending": {
+    "title": "What people are searching for",
+    "why": "The coins trending in Coingecko searches over the last 24 hours, with rank, price and 24h change.",
+    "calls": [
+      {
+        "path": "/search/trending",
+        "docs": "https://docs.coingecko.com/reference/trending-search"
+      }
+    ]
+  },
+  "pnl": {
+    "title": "Wallet PnL on Solana",
+    "why": "Realized and unrealized PnL from the wallet's onchain trades, per token. Available to the live agent as a tool. Custody and exchange wallets that never swap onchain return zero.",
+    "calls": [
+      {
+        "path": "/onchain/wallets/{address}/pnl",
+        "params": "networks=solana",
+        "docs": "https://docs.coingecko.com/reference/wallet-pnl"
+      }
+    ]
+  },
+  "brief": {
+    "title": "Every number links to its call",
+    "why": "The brief cites the call id behind each number, and each number links to that call and its response. In live mode the model is told to cite the same way.",
+    "calls": []
+  },
+  "byok": {
+    "title": "Ask anything, with your own AI model API key",
+    "why": "Your AI model API key stays in this tab's memory and goes only to the provider you pick (Anthropic, OpenAI, OpenRouter or Google Gemini). The page calls that provider from your browser with tool use, and each tool calls a Coingecko endpoint through the kit's proxy, so the Coingecko key never reaches the browser. Wallet balances come from the kit's Solana route.",
+    "calls": [
+      {
+        "path": "/onchain/networks/solana/tokens/multi/{addresses}",
+        "docs": "https://docs.coingecko.com/reference/tokens-data-contract-addresses"
+      },
+      {
+        "path": "/news",
+        "docs": "https://docs.coingecko.com/reference/news"
+      },
+      {
+        "path": "/coins/{id}/market_chart/range",
+        "docs": "https://docs.coingecko.com/reference/coins-id-market-chart-range"
+      },
+      {
+        "path": "/coins/{id}/market_chart",
+        "docs": "https://docs.coingecko.com/reference/coins-id-market-chart"
+      },
+      {
+        "path": "/onchain/wallets/{address}/pnl",
+        "docs": "https://docs.coingecko.com/reference/wallet-pnl"
+      }
+    ],
+    "source": "Your chosen AI model provider, called from your browser"
+  },
+  "chart": {
+    "title": "Portfolio value over 24 hours",
+    "why": "One price history call per large holding, multiplied by the wallet's current balances. It shows how today's moves add up, at today's holdings.",
+    "calls": [
+      {
+        "path": "/coins/{id}/market_chart",
+        "params": "vs_currency=usd&days=1",
+        "docs": "https://docs.coingecko.com/reference/coins-id-market-chart"
+      }
+    ],
+    "source": "Balances from the Solana RPC"
+  }
+}

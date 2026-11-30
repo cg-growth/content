@@ -1,0 +1,12 @@
+{
+  "name": "long-tail-market-agent-runner",
+  "private": true,
+  "type": "module",
+  "description": "24/7 market agent from the Long Tail Builder Kit. Run on a schedule with your own AI model API key and Coingecko API key.",
+  "scripts": {
+    "start": "node agent.js",
+    "watch": "node agent.js --every 60",
+    "test": "node test-providers.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,137 @@
+{
+  "lookup": {
+    "title": "Any wallet, two sources",
+    "why": "Coingecko's wallet balances endpoint covers EVM networks, not Solana yet. So a Solana address is read from the Solana RPC (SOL balance plus Token and Token-2022 accounts), and an EVM address uses one Coingecko call that returns every holding already priced across 13 networks.",
+    "calls": [
+      {
+        "path": "/onchain/wallets/{address}/balances",
+        "params": "networks=eth,base,arbitrum,bsc,polygon_pos,optimism,avax,hyperevm,linea,zksync,unichain,world-chain,monad",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances"
+      }
+    ],
+    "source": "Solana RPC: getBalance, getTokenAccountsByOwner (Token and Token-2022 programs, jsonParsed)"
+  },
+  "total": {
+    "title": "Every holding, priced",
+    "why": "Solana tokens are priced 30 at a time, with 24h change and total pool liquidity in the same call. The total and allocation bar add up balance times price, and skip tokens with under $10K of pool liquidity (the recipe's own rule).",
+    "calls": [
+      {
+        "path": "/onchain/simple/networks/solana/token_price/{addresses}",
+        "params": "include_24hr_price_change=true&include_total_reserve_in_usd=true&include_market_cap=true",
+        "docs": "https://docs.coingecko.com/reference/onchain-simple-price"
+      }
+    ],
+    "source": "Balances from the Solana RPC"
+  },
+  "networks": {
+    "title": "Value per network",
+    "why": "For EVM wallets the balances response includes the wallet's value on each network, so the split needs no extra call.",
+    "calls": [
+      {
+        "path": "/onchain/wallets/{address}/balances",
+        "params": "networks=eth,base,\u2026",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances"
+      }
+    ]
+  },
+  "holdings": {
+    "title": "Names and logos, 30 at a time",
+    "why": "The RPC only returns mint addresses. One multi-token call turns up to 30 of them into a name, symbol, logo, Coingecko coin ID and top pool.",
+    "calls": [
+      {
+        "path": "/onchain/networks/{network}/tokens/multi/{addresses}",
+        "docs": "https://docs.coingecko.com/reference/tokens-data-contract-addresses"
+      }
+    ]
+  },
+  "price": {
+    "title": "Price and 24h change",
+    "why": "Same batched call as the total: price, 24h change, liquidity and market cap for up to 30 tokens. EVM wallets get these fields inside the balances response.",
+    "calls": [
+      {
+        "path": "/onchain/simple/networks/solana/token_price/{addresses}",
+        "params": "include_24hr_price_change=true&include_total_reserve_in_usd=true",
+        "docs": "https://docs.coingecko.com/reference/onchain-simple-price"
+      }
+    ]
+  },
+  "pnl": {
+    "title": "PnL per token",
+    "why": "One call returns realized and unrealized PnL, average buy and sell price and trade counts for each token the wallet traded. The page also uses it to price traded tokens first when a wallet holds hundreds of airdropped spam tokens.",
+    "calls": [
+      {
+        "path": "/onchain/wallets/{address}/pnl",
+        "params": "networks=solana&per_page=300",
+        "docs": "https://docs.coingecko.com/reference/wallet-pnl"
+      }
+    ]
+  },
+  "pnl-summary": {
+    "title": "Wallet PnL totals",
+    "why": "The same PnL call returns all-time realized and unrealized totals for the wallet, plus how many tokens it traded.",
+    "calls": [
+      {
+        "path": "/onchain/wallets/{address}/pnl",
+        "params": "networks=solana&per_page=300",
+        "docs": "https://docs.coingecko.com/reference/wallet-pnl"
+      }
+    ]
+  },
+  "safety": {
+    "title": "A safety badge per token",
+    "why": "Token info returns the GT Score, mint and freeze authority, honeypot status and the top 10 holders' share. It's one call per token, so the page checks the top 8 holdings up front and the rest when a row is expanded. The badge colour and flags are the recipe's own reading of these fields.",
+    "calls": [
+      {
+        "path": "/onchain/networks/{network}/tokens/{address}/info",
+        "docs": "https://docs.coingecko.com/reference/token-info-contract-address"
+      }
+    ]
+  },
+  "safety-summary": {
+    "title": "Safety across the wallet",
+    "why": "Counts the checked holdings that have something to review: mint or freeze authority switched on, a top 10 holders' share above 50%, or a GT Score under 40.",
+    "calls": [
+      {
+        "path": "/onchain/networks/{network}/tokens/{address}/info",
+        "docs": "https://docs.coingecko.com/reference/token-info-contract-address"
+      }
+    ]
+  },
+  "rwa": {
+    "title": "Tokenized stocks and gold, flagged",
+    "why": "Each RWA issuer's token list includes the contract address on every chain. The page builds an address index from all issuers once a day (cached in the browser) and flags a holding on an exact address match, so Tesla xStock or PAX Gold are found without guessing from names.",
+    "calls": [
+      {
+        "path": "/rwas/issuers/list",
+        "docs": "https://docs.coingecko.com/reference/rwas-issuers-list"
+      },
+      {
+        "path": "/rwas/issuers/{id}",
+        "params": "one call per issuer, about 35",
+        "docs": "https://docs.coingecko.com/reference/rwas-issuers-id"
+      }
+    ]
+  },
+  "chart": {
+    "title": "7-day price chart",
+    "why": "Token OHLCV returns candles from the token's most liquid pool, so the chart needs no pool lookup first. Loaded only for expanded rows.",
+    "calls": [
+      {
+        "path": "/onchain/networks/{network}/tokens/{address}/ohlcv/hour",
+        "params": "aggregate=4&limit=42",
+        "docs": "https://docs.coingecko.com/reference/token-ohlcv-token-address"
+      }
+    ]
+  },
+  "liquidity": {
+    "title": "Liquidity and market cap",
+    "why": "Total liquidity across the token's pools and its market cap come back in the batched price call. Liquidity is what the $10K rule checks.",
+    "calls": [
+      {
+        "path": "/onchain/simple/networks/solana/token_price/{addresses}",
+        "params": "include_total_reserve_in_usd=true&include_market_cap=true",
+        "docs": "https://docs.coingecko.com/reference/onchain-simple-price"
+      }
+    ]
+  }
+}

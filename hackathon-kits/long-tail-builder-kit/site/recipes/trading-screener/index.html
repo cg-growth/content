@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Screener with a decision log · Long Tail Builder Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/kit.css">
+  <link rel="stylesheet" href="./recipe.css">
+</head>
+<body>
+  <header data-kit-nav></header>
+  <main class="wrap">
+    <div data-recipe-shell="trading-screener"></div>
+
+    <!-- RECIPE DEMO: owned by this recipe. Data-powered elements carry data-xray="<id>" from ./xray.json -->
+    <section id="demo" class="demo-frame ts" aria-label="Screener demo">
+      <div class="ts-top">
+        <div class="ts-meta">
+          <span class="badge badge-recorded" id="ts-recorded">Recorded run</span>
+          <span class="chip" id="ts-stats">Loading the recording…</span>
+        </div>
+        <div class="ts-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="ts-replay" disabled>Replay</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="ts-skip" disabled>Skip to results</button>
+        </div>
+      </div>
+
+      <ol class="ts-steps" id="ts-steps" aria-label="Pipeline steps">
+        <li data-step="screen"><span>1</span>Screen</li>
+        <li data-step="checks"><span>2</span>Checks</li>
+        <li data-step="score"><span>3</span>Score</li>
+        <li data-step="decide"><span>4</span>Decide</li>
+        <li data-step="alert"><span>5</span>Alert</li>
+      </ol>
+      <p class="ts-now mono" id="ts-now" aria-live="polite"></p>
+
+      <div class="ts-body">
+        <!-- 1. Screen -->
+        <article class="ts-panel" data-stage="screen" data-xray="screen">
+          <header class="ts-panel-head">
+            <h3><span class="ts-n">1</span>Screen</h3>
+            <p class="small muted" id="ts-screen-copy"></p>
+          </header>
+          <div class="ts-chart-wrap" id="ts-scatter"></div>
+          <div class="table-scroll">
+            <table class="ts-table" id="ts-screen"></table>
+          </div>
+        </article>
+
+        <!-- 2. Checks -->
+        <article class="ts-panel" data-stage="checks">
+          <header class="ts-panel-head">
+            <h3><span class="ts-n">2</span>Checks</h3>
+            <p class="small muted" id="ts-checks-copy"></p>
+          </header>
+          <div class="ts-legend small" id="ts-checks-legend"></div>
+          <div class="ts-cards" id="ts-cards"></div>
+        </article>
+
+        <!-- 3 + 4. Score and decide -->
+        <div class="ts-grid">
+          <article class="ts-panel" data-stage="score" data-xray="scoring">
+            <header class="ts-panel-head">
+              <h3><span class="ts-n">3</span>Score</h3>
+              <p class="small muted">The recipe's own 0 to 100 score from <code>score.js</code>, weighted by <code>config.json</code>. It isn't a Coingecko field. Gates force Avoid whatever the score. Stock tokens use their own limits, listed under <code>rules</code>.</p>
+            </header>
+            <form class="ts-controls" id="ts-controls" autocomplete="off"></form>
+            <div class="ts-scores" id="ts-scores"></div>
+          </article>
+
+          <article class="ts-panel" data-stage="decide" data-xray="decisions">
+            <header class="ts-panel-head">
+              <h3><span class="ts-n">4</span>Decision log</h3>
+              <p class="small muted">Each decision with the rule that fired and its reasons. The live runner appends the same entries to <code>decisions.jsonl</code>.</p>
+            </header>
+            <ol class="ts-log" id="ts-log"></ol>
+          </article>
+        </div>
+
+        <!-- 5. Alert -->
+        <article class="ts-panel" data-stage="alert">
+          <header class="ts-panel-head">
+            <h3><span class="ts-n">5</span>Telegram alert</h3>
+            <p class="small muted">The message the live runner posts with your own bot through the Telegram Bot API <a href="https://core.telegram.org/bots/api#sendmessage" target="_blank" rel="noopener"><code>sendMessage</code></a>. Nothing is sent from this page.</p>
+          </header>
+          <div class="ts-alert" data-xray="telegram">
+            <div class="ts-alert-side">
+              <div class="ts-pick" id="ts-pick" role="tablist" aria-label="Token"></div>
+              <div id="ts-send"></div>
+              <details class="ts-payload"><summary class="small">sendMessage request</summary><pre class="ts-json" id="ts-payload"></pre></details>
+            </div>
+            <div class="ts-tg" id="ts-tg"></div>
+          </div>
+        </article>
+      </div>
+
+      <p class="ts-caveat small">Reference build, not financial advice. Scores, labels and decisions come from this recipe's code, not from Coingecko API fields.</p>
+    </section>
+
+    <section class="section ts-more" style="border-top:0;padding-bottom:0">
+      <div class="grid grid-2" style="gap:40px;align-items:start">
+        <div class="stack">
+          <h2 style="font-size:26px">Coingecko endpoints</h2>
+          <div class="table-scroll"><table class="endpoint-table" id="ts-endpoints"></table></div>
+          <h3 style="margin-top:8px">Other services</h3>
+          <p class="small muted">Optional, for alerts. Not a Coingecko endpoint, and it needs your own bot token.</p>
+          <div class="table-scroll"><table class="endpoint-table" id="ts-other"></table></div>
+        </div>
+        <div class="stack">
+          <h2 style="font-size:26px">Run it on a schedule</h2>
+          <p class="muted">The source has a small Node runner that screens every 15 minutes with your own key, appends to a decision log and posts Buy alerts to your Telegram bot.</p>
+          <div class="code">
+            <div class="code-head"><span>Terminal</span><span class="spacer"></span><button class="copy-btn" type="button" data-copy="#ts-run-live">Copy</button></div>
+            <pre id="ts-run-live"><span class="k">cd</span> site/recipes/trading-screener/live
+<span class="k">cp</span> env.example .env    <span class="c"># key, bot token, chat id</span>
+<span class="k">node</span> --env-file=.env run.js</pre>
+          </div>
+          <h3 style="margin-top:8px">Make it yours</h3>
+          <ul class="ts-prompts" id="ts-prompts"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div data-recipe-footer="trading-screener"></div>
+  </main>
+  <footer data-kit-footer></footer>
+
+  <script type="module" src="../../shared/layout.js"></script>
+  <script type="module" src="../../shared/recipe-shell.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
