@@ -65,7 +65,7 @@
       "rateLimit": "60/hour/ip"
     },
     "/api/cg/coins/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/coins",
+      "upstream": "https://long-tail-path-guard.coingecko-aeo.workers.dev/api/v3/coins",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
@@ -73,7 +73,7 @@
       "rateLimit": "120/hour/ip"
     },
     "/api/cg/rwas/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/rwas",
+      "upstream": "https://long-tail-path-guard.coingecko-aeo.workers.dev/api/v3/rwas",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
@@ -89,7 +89,7 @@
       "rateLimit": "60/hour/ip"
     },
     "/api/cg/onchain/networks/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/networks",
+      "upstream": "https://long-tail-path-guard.coingecko-aeo.workers.dev/api/v3/onchain/networks",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
@@ -97,7 +97,7 @@
       "rateLimit": "240/hour/ip"
     },
     "/api/cg/onchain/simple/networks/solana/token_price/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price",
+      "upstream": "https://long-tail-path-guard.coingecko-aeo.workers.dev/api/v3/onchain/simple/networks/solana/token_price",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
@@ -105,7 +105,7 @@
       "rateLimit": "60/hour/ip"
     },
     "/api/cg/onchain/wallets/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/wallets",
+      "upstream": "https://long-tail-path-guard.coingecko-aeo.workers.dev/api/v3/onchain/wallets",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
@@ -113,7 +113,7 @@
       "rateLimit": "180/hour/ip"
     },
     "/api/cg-live/onchain/networks/solana/tokens/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens",
+      "upstream": "https://long-tail-path-guard.coingecko-aeo.workers.dev/api/v3/onchain/networks/solana/tokens",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"

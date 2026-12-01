@@ -35,13 +35,25 @@ const proxy = JSON.parse(readFileSync(path.join(SITE, ".herenow/proxy.json"), "u
 const routes = Object.entries(proxy).filter(([p]) => p.startsWith("/api/cg/") || p.startsWith("/api/cg-live/")).map(([p, cfg]) => ({
   prefix: p.endsWith("/*"),
   path: p.replace(/\/\*$/, ""),
-  upstream: cfg.upstream,
+  // the hosted wildcard routes go through the path-guard Worker; locally, with your own key, call Coingecko directly
+  upstream: cfg.upstream.replace(/^https:\/\/[^/]+\.workers\.dev/, "https://pro-api.coingecko.com"),
 }));
+
+// same rule as deploy/path-guard: a wildcard remainder may not leave its prefix
+// (no percent-encoding except commas, no backslashes, no empty / . / .. segments)
+function safeRemainder(rest) {
+  const p = rest.replace(/%2c/gi, ",");
+  if (p.includes("%") || p.includes("\\")) return false;
+  return p.split("/").slice(1).every((s) => s !== "" && s !== "." && s !== ".." && /^[A-Za-z0-9_\-.,]+$/.test(s));
+}
 
 function matchRoute(pathname) {
   for (const r of routes) {
     if (!r.prefix && pathname === r.path) return r.upstream;
-    if (r.prefix && pathname.startsWith(r.path + "/")) return r.upstream + pathname.slice(r.path.length);
+    if (r.prefix && pathname.startsWith(r.path + "/")) {
+      const rest = pathname.slice(r.path.length);
+      return safeRemainder(rest) ? r.upstream + rest : null;
+    }
   }
   return null;
 }
@@ -55,7 +67,7 @@ const TYPES = {
 
 async function serveStatic(res, pathname) {
   let file = path.join(SITE, decodeURIComponent(pathname));
-  if (!file.startsWith(SITE) || pathname.startsWith("/.herenow")) { res.writeHead(404).end("Not found"); return; }
+  if (!(file === SITE || file.startsWith(SITE + path.sep)) || pathname.startsWith("/.herenow")) { res.writeHead(404).end("Not found"); return; }
   try {
     if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
     const body = await readFile(file);
@@ -86,7 +98,7 @@ http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname.startsWith("/api/cg/") || url.pathname.startsWith("/api/cg-live/")) return serveApi(res, url);
   return serveStatic(res, url.pathname);
-}).listen(PORT, () => {
+}).listen(PORT, "127.0.0.1", () => { // localhost only, so your key isn't reachable from your network
   console.log(`Long Tail Builder Kit on http://localhost:${PORT}`);
   console.log(KEY ? "API: using your COINGECKO_API_KEY" : `API: no key found, forwarding to ${KIT_PROXY_BASE}`);
 });
