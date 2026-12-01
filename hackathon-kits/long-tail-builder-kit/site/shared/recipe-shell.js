@@ -3,6 +3,7 @@
 // its own demo inside <section id="demo">, and <div data-recipe-footer="<slug>"></div>.
 import { RECIPES } from "./recipes.js";
 import { esc } from "./cg.js";
+import { LINKS } from "./layout.js";
 
 // One line under the recipe title saying how the demo gets its data. A recipe can override it with `demoNote`.
 const DEMO_NOTE = {
@@ -44,6 +45,8 @@ document.querySelectorAll("[data-recipe-footer]").forEach((el) => {
         <div class="stack">
           <h2 style="font-size:26px">Build your own</h2>
           <p class="muted">This recipe is a starting point to learn from. Reskinned recipes won't be considered for prizes, so take the concept somewhere new.</p>
+          <div class="note"><strong>Ready to enter?</strong> Join on <a href="${LINKS.hackathon}" target="_blank" rel="noopener">Superteam Earn</a>, claim your key with the <a href="${LINKS.accessForm}" target="_blank" rel="noopener">access form</a>, and submit your build on Earn by 15 Dec, 23:59 UTC.</div>
+          <a class="btn btn-primary" href="${LINKS.submit}" target="_blank" rel="noopener" style="justify-self:start">Submit your build on Superteam Earn ↗</a>
           <div class="note"><strong>Reference build, not advice.</strong> Scores, labels and decisions in the recipes are computed by the recipe code, not Coingecko API fields. They aren't financial advice.</div>
         </div>
       </div>

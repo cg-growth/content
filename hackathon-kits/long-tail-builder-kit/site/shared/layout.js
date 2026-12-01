@@ -9,7 +9,8 @@ const R = (p) => ROOT + p;
 
 export const LINKS = {
   accessForm: "https://tally.so/r/4arjxO",
-  hackathon: "https://earn-git-feat-geckothon-superteam-earn.vercel.app/earn/hackathon/geckothon", // Earn preview URL; swap for the final listing before launch
+  hackathon: "https://superteam.fun/earn/hackathon/long-tail",
+  submit: "https://superteam.fun/earn/hackathon/long-tail#tracks-section", // submissions happen on the track listings on the hackathon page
   telegram: "https://t.me/+uEoXo_kXpe84NjM9",
   docs: "https://docs.coingecko.com/",
   endpoints: "https://docs.coingecko.com/reference/endpoint-overview",
@@ -20,7 +21,7 @@ export const LINKS = {
   attribution: "https://brand.coingecko.com/resources/attribution-guide",
   repo: "https://github.com/cg-growth/content/tree/main/hackathon-kits/long-tail-builder-kit",
   pricing: "https://www.coingecko.com/en/api/pricing",
-  prizes: "https://earn-git-feat-geckothon-superteam-earn.vercel.app/earn/hackathon/geckothon", // [FULL PRIZES LINK] placeholder until the hackathon pages are built
+  prizes: "https://superteam.fun/earn/hackathon/long-tail",
   kitHosted: "https://faint-thicket-5vqq.here.now/KIT.md", // canonical KIT.md once published on here.now
   xCoingeckoApi: "https://x.com/coingecko_api",
   xSuperteam: "https://x.com/superteam",
@@ -39,6 +40,7 @@ function navHTML() {
     return `<a href="${R(l.href)}"${current}>${l.label}</a>`;
   }).join("");
   return `
+  <div class="kit-bar"><div class="wrap"><span><strong>Long Tail is live on Superteam Earn.</strong> <span class="kit-bar-more">Join there, claim your key, and submit your build by 15 Dec, 23:59 UTC.</span></span><a href="${LINKS.hackathon}" target="_blank" rel="noopener">See the hackathon ↗</a></div></div>
   <nav class="nav" aria-label="Main">
     <div class="wrap">
       <a class="nav-brand" href="${R("index.html")}" aria-label="Long Tail Builder Kit home">
@@ -46,7 +48,7 @@ function navHTML() {
         <span class="divider" aria-hidden="true"></span>
         <span class="event">Builder Kit</span>
       </a>
-      <div class="nav-links">${links}</div>
+      <div class="nav-links">${links}<a href="${LINKS.hackathon}" target="_blank" rel="noopener">Hackathon ↗</a></div>
       <a class="btn btn-primary btn-sm nav-cta" href="${LINKS.accessForm}" target="_blank" rel="noopener">Claim your API key</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open menu">Menu</button>
     </div>
@@ -83,7 +85,8 @@ function footerHTML() {
         <h4>Hackathon</h4>
         <ul>
           <li><a href="${LINKS.accessForm}" target="_blank" rel="noopener">Claim your API key</a></li>
-          <li><a href="${LINKS.hackathon}" target="_blank" rel="noopener">Hackathon page</a></li>
+          <li><a href="${LINKS.hackathon}" target="_blank" rel="noopener">Hackathon page on Superteam Earn</a></li>
+          <li><a href="${LINKS.submit}" target="_blank" rel="noopener">Submit your build</a></li>
           <li><a href="${LINKS.telegram}" target="_blank" rel="noopener">Builders Telegram</a></li>
           <li><a href="${LINKS.repo}" target="_blank" rel="noopener">Source on GitHub</a></li>
         </ul>

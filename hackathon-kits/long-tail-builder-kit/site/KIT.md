@@ -2,6 +2,10 @@
 
 Long Tail is a Solana hackathon by Coingecko API and Superteam. Build window: 1 to 15 Dec 2026 (submissions close 15 Dec, 23:59 UTC). Winners announced 22 Dec. Four tracks: Consumer Apps, AI Agents, Trading & Financial Markets, Analytics, Data & Media.
 
+Hackathon page (tracks, rules, prizes, FAQ and submissions): https://superteam.fun/earn/hackathon/long-tail
+
+How to enter: join on Superteam Earn, claim your free Analyst key with the access form (it asks for your Earn profile), build, then submit through your track's listing on the hackathon page by 15 Dec, 23:59 UTC.
+
 Read this file before writing code for a Long Tail project. It covers auth, the endpoints that matter for Solana builds, the four reference recipes and the rules.
 
 ## 1. Auth and setup

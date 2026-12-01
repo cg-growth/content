@@ -42,22 +42,29 @@
     <div class="recipe-hero">
       <span class="eyebrow">Start here</span>
       <h1 style="font-size:clamp(32px,5vw,52px)">Your first call in 30 minutes</h1>
-      <p class="lead" style="max-width:720px">Four steps: claim a key, connect your AI tools, make one call on Solana, then pick a track. Each step has copy-paste commands.</p>
+      <p class="lead" style="max-width:720px">Five steps: join on Superteam Earn, claim a key, connect your AI tools, make one call on Solana, then pick a track. Each step has copy-paste commands.</p>
     </div>
 
     <div class="doc">
       <nav class="toc" aria-label="On this page">
-        <a href="#key">1. Claim your key</a>
-        <a href="#ai">2. Set up AI tools</a>
-        <a href="#first-call">3. Make your first call</a>
-        <a href="#track">4. Pick a track</a>
+        <a href="#join">1. Join on Superteam Earn</a>
+        <a href="#key">2. Claim your key</a>
+        <a href="#ai">3. Set up AI tools</a>
+        <a href="#first-call">4. Make your first call</a>
+        <a href="#track">5. Pick a track</a>
         <a href="#submit">Before you submit</a>
       </nav>
 
       <div class="doc-body">
+        <section id="join">
+          <h2><span class="n">1</span>Join on Superteam Earn</h2>
+          <p>Sign up for a Superteam Earn account and open <a data-link="hackathon" href="#" target="_blank" rel="noopener">the Long Tail hackathon page</a>. It has the tracks, rules, prizes and FAQ, and it's where you submit your build at the end.</p>
+          <p><a class="btn btn-primary btn-sm" data-link="hackathon" href="#" target="_blank" rel="noopener">Open the hackathon page ↗</a></p>
+        </section>
+
         <section id="key">
-          <h2><span class="n">1</span>Claim your free Analyst key</h2>
-          <p>Fill in the <a data-link="accessForm" href="#" target="_blank" rel="noopener">access form</a>. We'll email you a Coingecko API key with Analyst plan access, normally $129 a month, free until 31 Dec. It covers the REST API and WebSocket, with more capacity, deeper historical data and exclusive endpoints such as onchain megafilter, top traders and wallet data.</p>
+          <h2><span class="n">2</span>Claim your free Analyst key</h2>
+          <p>Fill in the <a data-link="accessForm" href="#" target="_blank" rel="noopener">access form</a> with your Earn profile. We'll email you a Coingecko API key with Analyst plan access, normally $129 a month, free until 31 Dec. It covers the REST API and WebSocket, with more capacity, deeper historical data and exclusive endpoints such as onchain megafilter, top traders and wallet data.</p>
           <dl class="kv">
             <dt>Base URL</dt><dd><code>https://pro-api.coingecko.com/api/v3</code></dd>
             <dt>Auth header</dt><dd><code>x-cg-pro-api-key: YOUR_KEY</code></dd>
@@ -68,13 +75,13 @@
         </section>
 
         <section id="ai">
-          <h2><span class="n">2</span>Set up your AI tools</h2>
+          <h2><span class="n">3</span>Set up your AI tools</h2>
           <p>Pick your coding tool, then copy both blocks: the Coingecko setup gives your agent live market and onchain data plus the API docs, and the Solana setup teaches it current Solana APIs and conventions.</p>
           <div data-ai-setup></div>
         </section>
 
         <section id="first-call">
-          <h2><span class="n">3</span>Make your first call</h2>
+          <h2><span class="n">4</span>Make your first call</h2>
           <p>This returns the live price and 24h change of SOL from onchain pools. Swap in any Solana token address.</p>
           <div class="code" data-tabs>
             <div class="code-head">
@@ -120,7 +127,7 @@ print(price)</pre>
         </section>
 
         <section id="track">
-          <h2><span class="n">4</span>Pick a track</h2>
+          <h2><span class="n">5</span>Pick a track</h2>
           <p>Every track has a recipe you can open in the browser. Switch on "Show the API" to see the endpoint behind each element, then read the source.</p>
           <div class="track-list" id="track-list"></div>
           <p class="small muted">Not sure which track fits? If the main thing you built is the agent, enter AI Agents. If it's a tool for trading or managing money, enter Trading. If people mainly read what it produces, enter Analytics. If they mainly use it to do something, enter Consumer.</p>
@@ -137,7 +144,8 @@ print(price)</pre>
             <li>Data is attributed wherever it's shown.</li>
             <li>You've posted about it on X and tagged <a data-link="xCoingeckoApi" href="https://x.com/coingecko_api" target="_blank" rel="noopener">@coingecko_api</a> and <a data-link="xSuperteam" href="https://x.com/superteam" target="_blank" rel="noopener">@superteam</a>.</li>
           </ul>
-          <p>Submit on Superteam Earn before <strong>15 Dec 2026, 23:59 UTC</strong>.</p>
+          <p>Submit on Superteam Earn before <strong>15 Dec 2026, 23:59 UTC</strong>. Pick your track on the hackathon page and submit through its listing.</p>
+          <p><a class="btn btn-primary" data-link="submit" href="#" target="_blank" rel="noopener">Submit your build on Superteam Earn ↗</a></p>
         </section>
       </div>
     </div>

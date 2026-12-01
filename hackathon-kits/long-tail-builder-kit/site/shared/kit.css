@@ -76,6 +76,15 @@ code, pre, kbd { font-family: var(--mono); }
 
 /* ---------- nav ---------- */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bg); }
+/* the header wrapper must not box the sticky nav in */
+[data-kit-nav] { display: contents; }
+/* hackathon announcement bar (above the nav, scrolls away) */
+.kit-bar { background: var(--green-wash); border-bottom: 1px solid rgba(75, 204, 0, 0.22); font-size: 13.5px; color: var(--fg-2); }
+.kit-bar .wrap { display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; text-align: center; }
+.kit-bar strong { color: var(--fg); font-weight: 600; }
+.kit-bar a { color: var(--green-face); font-weight: 600; white-space: nowrap; }
+.kit-bar a:hover { text-decoration: underline; }
+@media (max-width: 640px) { .kit-bar-more { display: none; } }
 .nav {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
   background: rgba(13, 18, 23, 0.82);
