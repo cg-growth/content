@@ -3,22 +3,18 @@
 //
 // deps = {
 //   get(path, params, xrayId) -> Promise<json>   a Coingecko API GET (cgGet in the browser)
-//   rpc(method, params)       -> Promise<result> a Solana JSON-RPC call (returns `result`)
 //   storage?                  -> { getItem, setItem } for the 24h RWA issuer index cache
 // }
 //
-// Flow for a Solana wallet:
-//   Solana RPC (getBalance + getTokenAccountsByOwner for Token and Token-2022)
-//   -> /onchain/simple/networks/solana/token_price/{addresses}   price, 24h change, liquidity (30 per call)
-//   -> /onchain/networks/solana/tokens/multi/{addresses}          names, logos, Coingecko coin ids (30 per call)
-//   -> /onchain/networks/solana/tokens/{address}/info             safety, top holdings only
-//   -> /onchain/wallets/{address}/pnl?networks=solana             PnL per token
+// Flow (Solana, or any of 13 EVM networks; one VM family per balances call):
+//   -> /onchain/wallets/{address}/balances?networks=...           holdings with price, value, 24h change, liquidity
+//   -> /onchain/networks/{network}/tokens/multi/{addresses}       logos and top pools (30 per call)
+//   -> /onchain/networks/{network}/tokens/{address}/info          safety, top holdings only
+//   -> /onchain/wallets/{address}/pnl?networks=...                PnL per token
 //   -> /rwas/issuers/list + /rwas/issuers/{id}                    tokenized stocks and gold, matched by contract address
-// For an EVM wallet, /onchain/wallets/{address}/balances replaces the RPC and price steps.
 
-export const SOL_MINT = "So11111111111111111111111111111111111111112";
-export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+export const SOL_MINT = "So11111111111111111111111111111111111111112"; // wrapped SOL: logos, safety and charts for native SOL
+export const SOL_NATIVE = "11111111111111111111111111111111";         // how the balances endpoint names native SOL
 export const EVM_NATIVE = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
 // EVM networks that /onchain/wallets/{address}/balances accepts (checked 30 Nov 2026).
@@ -33,8 +29,7 @@ export const NETWORK_LABEL = {
 export const DUST_USD = 1;          // holdings under $1 go behind "show more"
 export const MIN_LIQUIDITY_USD = 10000; // under this much in pools, a quoted value can't really be sold, so it isn't counted
 export const INFO_TOP_N = 8;        // token info (safety) is one call per token, so only the top holdings
-export const MAX_PRICED = 150;      // cap on tokens priced per wallet (5 batched calls)
-const BATCH = 30;                   // simple token_price and tokens/multi take up to 30 addresses
+const BATCH = 30;                   // tokens/multi takes up to 30 addresses
 const RWA_CACHE_KEY = "cw:rwa-index:v1";
 const RWA_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -132,69 +127,28 @@ export function matchRwa(h, index) {
 
 // ---------- holdings ----------
 
-async function solanaHoldings(address, deps) {
-  // three RPC reads, one after another (the public RPC rate-limits bursts)
-  const lamports = await deps.rpc("getBalance", [address]);
-  const accounts = [];
-  for (const programId of [TOKEN_PROGRAM, TOKEN_2022_PROGRAM]) {
-    const r = await deps.rpc("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed" }]);
-    for (const a of r?.value || []) accounts.push({ ...a.account.data.parsed.info, program: programId === TOKEN_PROGRAM ? "spl" : "token-2022" });
-  }
-  const byMint = new Map();
-  let nfts = 0;
-  for (const a of accounts) {
-    const amt = a.tokenAmount || {};
-    const bal = Number(amt.uiAmountString ?? amt.uiAmount ?? 0);
-    if (!(bal > 0)) continue;
-    if (amt.decimals === 0 && bal === 1) { nfts++; continue; } // NFTs aren't priced here
-    const prev = byMint.get(a.mint);
-    if (prev) prev.balance += bal;
-    else byMint.set(a.mint, { key: `solana:${a.mint}`, network: "solana", address: a.mint, balance: bal, decimals: amt.decimals, program: a.program });
-  }
-  const sol = n(lamports?.value ?? lamports) / 1e9;
-  const list = [...byMint.values()];
-  if (sol > 0) list.unshift({ key: "solana:native", network: "solana", address: SOL_MINT, native: true, balance: sol, decimals: 9, symbol: "SOL", name: "Solana", program: "native" });
-  return { list, nfts };
-}
-
-async function priceSolana(holdings, deps, priority = new Set()) {
-  // Wallets often hold hundreds of airdropped spam tokens. Price SOL, then tokens the wallet has
-  // actually traded (from the PnL call), then Token-2022 tokens (xStocks live there), then the rest.
-  const rank = (h) => (h.native || h.address === SOL_MINT ? 0 : priority.has(h.address) ? 1 : h.program === "token-2022" ? 2 : 3);
-  const ordered = [...holdings].sort((a, b) => rank(a) - rank(b));
-  const mints = [...new Set(ordered.map((h) => h.address))].slice(0, MAX_PRICED);
-  const prices = {};
-  await pool(chunk(mints, BATCH), 3, async (batch) => {
-    const r = await deps.get(`/onchain/simple/networks/solana/token_price/${batch.join(",")}`,
-      { include_24hr_price_change: true, include_total_reserve_in_usd: true, include_market_cap: true }, "price");
-    const at = r?.data?.attributes || {};
-    for (const m of batch) {
-      prices[m] = {
-        price: n(at.token_prices?.[m]), change: n(at.h24_price_change_percentage?.[m]),
-        reserve: n(at.total_reserve_in_usd?.[m]), mcap: n(at.market_cap_usd?.[m]),
-      };
-    }
-  });
-  for (const h of holdings) {
-    const p = prices[h.address] || {};
-    h.priceUsd = p.price; h.change24h = p.change; h.reserveUsd = p.reserve; h.mcapUsd = p.mcap;
-    h.valueUsd = p.price != null ? p.price * h.balance : null;
-  }
-  return mints.length < new Set(holdings.map((h) => h.address)).size;
-}
-
-async function evmHoldings(address, deps) {
-  const r = await deps.get(`/onchain/wallets/${address}/balances`, { networks: EVM_NETWORKS.join(",") }, "lookup");
+/**
+ * Holdings for one VM family in one call: networks=["solana"] or the EVM list.
+ * Each balance comes priced, with 24h change and pool liquidity. A null value_usd means the API
+ * couldn't value the token (look-alike or illiquid tokens), so it's treated as unpriced.
+ */
+async function walletBalances(address, networks, deps) {
+  const r = await deps.get(`/onchain/wallets/${address}/balances`, { networks: networks.join(",") }, "lookup");
   const at = r?.data?.attributes || {};
-  const list = (at.balances || []).map((b) => ({
-    key: `${b.network}:${b.token_type === "native" ? "native" : b.address.toLowerCase()}`,
-    network: b.network, address: b.address, native: b.token_type === "native",
-    symbol: b.symbol, name: b.name, decimals: b.decimals, coinId: b.coingecko_coin_id,
-    balance: n(b.balance), priceUsd: n(b.price_usd), valueUsd: n(b.value_usd),
-    change24h: n(b.h24_price_change_percentage), reserveUsd: n(b.total_reserve_in_usd),
-  }));
-  const networks = (at.networks || []).map((x) => ({ network: x.network, valueUsd: n(x.value_usd), holdings: x.holdings }));
-  return { list, networks, totalHoldings: at.total_holdings, totalValue: n(at.total_value_usd) };
+  const list = (at.balances || []).map((b) => {
+    const native = b.token_type === "native";
+    const solNative = native && b.network === "solana";
+    const address = solNative ? SOL_MINT : b.address; // native SOL shares wrapped SOL's logo, safety and chart
+    return {
+      key: native ? `${b.network}:native` : addrKey(b.network, b.address),
+      network: b.network, address, native,
+      symbol: b.symbol, name: b.name, decimals: b.decimals, coinId: b.coingecko_coin_id,
+      balance: n(b.balance), priceUsd: n(b.price_usd), valueUsd: n(b.value_usd),
+      change24h: n(b.h24_price_change_percentage), reserveUsd: n(b.total_reserve_in_usd),
+    };
+  });
+  const nets = (at.networks || []).map((x) => ({ network: x.network, valueUsd: n(x.value_usd), holdings: x.holdings }));
+  return { list, networks: nets, totalHoldings: at.total_holdings, totalValue: n(at.total_value_usd) };
 }
 
 async function addMetadata(holdings, deps) {
@@ -324,38 +278,24 @@ export function computeTotals(view) {
 
 /**
  * Load a wallet in stages and call onUpdate(view, stage) after each one, so the UI can render early.
- * Stages: "holdings" -> "prices" -> "meta" -> "details" (info + PnL) -> "rwa".
+ * Stages: "holdings" -> "prices" -> "meta" -> "details" (info + PnL) -> "rwa". Balances arrive priced, so "prices" follows straight away.
  */
 export async function loadWallet(address, deps, onUpdate = () => {}) {
   const chain = detectChain(address);
   if (!chain) throw new Error("That doesn't look like a Solana or EVM wallet address.");
-  const view = { address: address.trim(), chain, holdings: [], networks: [], hidden: { nfts: 0, unpriced: 0, notPriced: 0 }, errors: {}, pnl: null, totals: null };
+  const view = { address: address.trim(), chain, holdings: [], networks: [], hidden: { unpriced: 0 }, errors: {}, pnl: null, totals: null };
   const visible = () => view.holdings.filter(isShown);
 
-  // PnL starts right away: it runs alongside the holdings read, and for Solana it also tells us
-  // which tokens the wallet really traded, so those get priced first.
-  const pnlNetworks = chain === "solana" ? ["solana"] : EVM_NETWORKS;
-  const pnlPromise = loadPnl(view.address, pnlNetworks, deps).catch((e) => { view.errors.pnl = e.message; return null; });
+  // PnL starts right away and runs alongside the balances call.
+  const nets = chain === "solana" ? ["solana"] : EVM_NETWORKS;
+  const pnlPromise = loadPnl(view.address, nets, deps).catch((e) => { view.errors.pnl = e.message; return null; });
 
-  // 1. holdings
-  if (chain === "solana") {
-    const { list, nfts } = await solanaHoldings(view.address, deps);
-    view.holdings = list; view.hidden.nfts = nfts;
-    view.networks = [{ network: "solana" }];
-    onUpdate(view, "holdings");
-    // 2. prices
-    let priority = new Set();
-    if (list.length > MAX_PRICED) {
-      const early = await Promise.race([pnlPromise, new Promise((r) => setTimeout(() => r(null), 8000))]);
-      priority = new Set(Object.keys(early?.byKey || {}).map((k) => k.replace(/^solana:/, "")));
-    }
-    const capped = list.length ? await priceSolana(list, deps, priority) : false;
-    if (capped) view.hidden.notPriced = list.length - MAX_PRICED;
-  } else {
-    const r = await evmHoldings(view.address, deps);
-    view.holdings = r.list; view.networks = r.networks.filter((x) => x.valueUsd > 0);
-    view.evmTotalHoldings = r.totalHoldings;
-  }
+  // 1. holdings, already priced
+  const r = await walletBalances(view.address, nets, deps);
+  view.holdings = r.list;
+  view.networks = chain === "solana" ? [{ network: "solana", valueUsd: r.totalValue }] : r.networks.filter((x) => x.valueUsd > 0);
+  view.totalHoldings = r.totalHoldings;
+  onUpdate(view, "holdings");
   // counted holdings first by value, then low-liquidity and unpriced ones
   const sortValue = (h) => (h.valueUsd == null ? -2 : isLowLiquidity(h) ? -1 + h.valueUsd / 1e15 : h.valueUsd);
   view.holdings.sort((a, b) => sortValue(b) - sortValue(a));

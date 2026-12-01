@@ -6,28 +6,28 @@
    "id": "news",
    "question": "Which of my holdings are in today's news?",
    "file": "run-news.json",
-   "recorded_at": "2026-11-30T05:08:32.691Z",
-   "calls": 26
+   "recorded_at": "2026-12-01T03:56:11.964Z",
+   "calls": 18
   },
   {
    "id": "moved",
    "question": "What moved my portfolio today?",
    "file": "run-moved.json",
-   "recorded_at": "2026-11-30T05:08:36.896Z",
-   "calls": 15
+   "recorded_at": "2026-12-01T03:56:13.017Z",
+   "calls": 9
   },
   {
    "id": "trending",
    "question": "What's trending that I don't hold?",
    "file": "run-trending.json",
-   "recorded_at": "2026-11-30T05:08:38.358Z",
-   "calls": 9
+   "recorded_at": "2026-12-01T03:56:13.638Z",
+   "calls": 3
   },
   {
    "id": "market",
    "question": "Summarise the market in 3 bullets",
    "file": "run-market.json",
-   "recorded_at": "2026-11-30T05:08:39.126Z",
+   "recorded_at": "2026-12-01T03:56:14.120Z",
    "calls": 4
   }
  ]

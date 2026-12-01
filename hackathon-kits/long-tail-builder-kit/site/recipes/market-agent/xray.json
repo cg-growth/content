@@ -7,25 +7,19 @@
   },
   "holdings": {
     "title": "Every holding, priced",
-    "why": "Solana isn't covered by the wallet balances endpoint yet, so balances come from the Solana RPC. A Coingecko endpoint then prices up to 50 tokens per call and returns each token's Coingecko coin ID, which is what links holdings to the news. The 24h chart uses the price history of the largest holdings.",
+    "why": "One call to Coingecko's wallet balances endpoint returns every Solana holding with its balance, USD price and value, 24h change and Coingecko coin ID, largest first. The coin ID is what links holdings to the news. Tokens without a coin ID or a USD value (often look-alikes) aren't counted. The 24h chart uses the price history of the largest holdings.",
     "calls": [
       {
-        "path": "/onchain/networks/solana/tokens/multi/{addresses}",
-        "params": "up to 50 addresses per call",
-        "docs": "https://docs.coingecko.com/reference/tokens-data-contract-addresses"
-      },
-      {
-        "path": "/simple/price",
-        "params": "ids={coin_ids}&vs_currencies=usd&include_24hr_change=true",
-        "docs": "https://docs.coingecko.com/reference/simple-price"
+        "path": "/onchain/wallets/{address}/balances",
+        "params": "networks=solana&per_page=100&value_usd_min=1",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances"
       },
       {
         "path": "/coins/{id}/market_chart",
         "params": "vs_currency=usd&days=1",
         "docs": "https://docs.coingecko.com/reference/coins-id-market-chart"
       }
-    ],
-    "source": "Solana RPC (getBalance, getTokenAccountsByOwner)"
+    ]
   },
   "news": {
     "title": "Headlines linked to holdings",
@@ -108,11 +102,11 @@
   },
   "byok": {
     "title": "Ask anything, with your own AI model API key",
-    "why": "Your AI model API key stays in this tab's memory and goes only to the provider you pick (Anthropic, OpenAI, OpenRouter or Google Gemini). The page calls that provider from your browser with tool use, and each tool calls a Coingecko endpoint through the kit's proxy, so the Coingecko key never reaches the browser. Wallet balances come from the kit's Solana route.",
+    "why": "Your AI model API key stays in this tab's memory and goes only to the provider you pick (Anthropic, OpenAI, OpenRouter or Google Gemini). The page calls that provider from your browser with tool use, and each tool calls a Coingecko endpoint through the kit's proxy, so the Coingecko key never reaches the browser. Wallet balances come from Coingecko's wallet balances endpoint, through the same proxy.",
     "calls": [
       {
-        "path": "/onchain/networks/solana/tokens/multi/{addresses}",
-        "docs": "https://docs.coingecko.com/reference/tokens-data-contract-addresses"
+        "path": "/onchain/wallets/{address}/balances",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances"
       },
       {
         "path": "/news",
@@ -143,6 +137,6 @@
         "docs": "https://docs.coingecko.com/reference/coins-id-market-chart"
       }
     ],
-    "source": "Balances from the Solana RPC"
+    "source": "Balances from Coingecko's wallet balances endpoint"
   }
 }

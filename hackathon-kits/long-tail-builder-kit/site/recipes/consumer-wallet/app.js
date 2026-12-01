@@ -1,5 +1,5 @@
 // Wallet interface: recipe app (vanilla ES module, no build step).
-// The data pipeline lives in ./wallet.js; this file wires it to the page, the Solana RPC and the X-ray.
+// The data pipeline lives in ./wallet.js; this file wires it to the page and the X-ray.
 
 import { cgGet, loadJSON, usd, pct, num, shortAddr, esc } from "../../shared/cg.js";
 import { mountXray } from "../../shared/xray.js";
@@ -11,15 +11,9 @@ const input = $("#cw-address");
 const statusEl = $("#cw-status");
 const body = $("#cw-body");
 
-// The public Solana RPC answers server-side calls but refuses browsers, so the hosted kit (and dev/server.mjs)
-// reads Solana through its own /api/solana-rpc route first. If that fails (a preview with no route, or rate
-// limiting), preset wallets fall back to the recorded sample and the page says why.
-const RPC_ENDPOINTS = [new URL("../../api/solana-rpc", import.meta.url).href, "https://api.mainnet-beta.solana.com"];
-const deadRpc = new Set();
-
 const state = {
   view: null, stage: null, runId: 0, showMore: false, expanded: new Set(), charts: new Map(),
-  presets: [], sample: null, sampleCalls: {}, sampleRpc: {}, nativeLogos: {}, wall: new Map(), usedSample: false, startedAt: 0, error: null, autoOpened: false,
+  presets: [], sample: null, sampleCalls: {}, nativeLogos: {}, wall: new Map(), usedSample: false, startedAt: 0, error: null, autoOpened: false,
 };
 let xray = null;
 
@@ -38,46 +32,9 @@ const deps = {
       sample: sample === undefined ? undefined : () => { state.usedSample = true; return sample; },
     });
   },
-  rpc: rpcCall,
   get storage() { return storage(); },
   get rwaFallback() { return state.sample?.rwaIndex; },
 };
-
-function emitCall(detail) {
-  window.dispatchEvent(new CustomEvent("cg:call", { detail: { method: "POST", xray: "lookup", ...detail } }));
-}
-
-async function rpcCall(method, params) {
-  const label = `Solana RPC · ${method}${params?.[1]?.programId === W.TOKEN_2022_PROGRAM ? " (Token-2022)" : params?.[1]?.programId ? " (Token)" : ""}`;
-  for (const url of RPC_ENDPOINTS) {
-    if (deadRpc.has(url)) continue;
-    const t0 = performance.now();
-    try {
-      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-      const ms = Math.round(performance.now() - t0);
-      const j = await res.json().catch(() => null);
-      if (res.ok && j && j.result !== undefined) {
-        emitCall({ path: label, status: res.status, ms, source: "live" });
-        return j.result;
-      }
-      if (res.status === 429) state.rpcRateLimited = true;                               // the Solana RPC is throttling
-      if (res.status === 403 || res.status === 404 || res.status === 405) deadRpc.add(url); // blocked or no route here
-      emitCall({ path: label, status: res.status, ms, source: "live", error: true });
-    } catch {
-      deadRpc.add(url);
-    }
-  }
-  const sample = state.sampleRpc[`${method}:${JSON.stringify(params)}`];
-  if (sample !== undefined) {
-    state.usedSample = true;
-    emitCall({ path: label, status: 200, ms: 0, source: "sample" });
-    return sample;
-  }
-  const err = new Error("The Solana RPC didn't answer from this browser.");
-  err.rpc = true;
-  err.rateLimited = !!state.rpcRateLimited;
-  throw err;
-}
 
 async function loadSample() {
   try {
@@ -85,7 +42,6 @@ async function loadSample() {
     state.sample = s;
     for (const w of Object.values(s.wallets || {})) {
       Object.assign(state.sampleCalls, w.calls || {});
-      Object.assign(state.sampleRpc, w.rpc || {});
     }
   } catch { /* no sample: live only */ }
 }
@@ -182,7 +138,7 @@ function render() {
     </div>
 
     <p class="cw-foot small muted">
-      Data: ${v.chain === "solana" ? "holdings from the Solana RPC, prices from the" : "holdings and prices from the"} ${v.chain === "solana" ? doc("onchain-simple-price", "token price") : doc("wallet-token-balances", "wallet balances")} Coingecko endpoint,
+      Data: holdings and prices from the ${doc("wallet-token-balances", "wallet balances")} Coingecko endpoint,
       logos from ${doc("tokens-data-contract-addresses", "tokens/multi")}, safety from ${doc("token-info-contract-address", "token info")},
       PnL from ${doc("wallet-pnl", "wallet PnL")}, issuers from ${doc("rwas-issuers-id", "RWA issuers")} and charts from ${doc("token-ohlcv-token-address", "token OHLCV")}.
       Custom rules we've applied to this build: safety colours from the GT Score (70+ green, 40 to 69 amber, under 40 red), holdings under $1 and tokens with under $10K of liquidity are left out of the total.
@@ -201,9 +157,7 @@ function reached(stage) {
 function sampleNote() {
   if (!state.usedSample) return "";
   const when = state.sample?.recorded ? new Date(state.sample.recorded).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "earlier";
-  const why = state.rpcRateLimited
-    ? "The Solana RPC is rate limiting requests right now, so this shows saved data. Try again in a minute for live holdings."
-    : "Live Solana data couldn't load just now, so this shows saved data. Try again in a minute for live holdings.";
+  const why = "Live wallet data couldn't load just now, so this shows saved data. Try again in a minute for live holdings.";
   return `<div class="note warn cw-sample"><strong>Sample data from ${esc(when)}.</strong> ${why}</div>`;
 }
 
@@ -271,7 +225,6 @@ function moreReason(more, v) {
   if (dust) parts.push(`${dust} under $1`);
   if (low) parts.push(`${low} low liquidity`);
   if (unpriced) parts.push(`${unpriced} without a price`);
-  if (v.hidden.nfts) parts.push(`${v.hidden.nfts} NFTs not listed`);
   return parts.join(", ");
 }
 
@@ -403,7 +356,7 @@ function setStatus(html, kind = "") {
 }
 
 const STAGE_TEXT = {
-  holdings: (v) => `Found ${v.holdings.length} token${v.holdings.length === 1 ? "" : "s"}. Pricing them…`,
+  holdings: (v) => `Found ${v.holdings.length} token${v.holdings.length === 1 ? "" : "s"}, already priced.`,
   prices: () => "Loading names and logos…",
   meta: () => "Checking safety and trade history…",
   details: () => "Matching tokenized stocks and gold…",
@@ -421,10 +374,10 @@ async function lookup(address) {
   const id = ++state.runId;
   input.value = addr;
   try { history.replaceState(null, "", `#${addr}`); } catch { /* sandboxed */ }
-  Object.assign(state, { view: null, stage: null, showMore: false, usedSample: false, rpcRateLimited: false, error: null, autoOpened: false, startedAt: performance.now() });
+  Object.assign(state, { view: null, stage: null, showMore: false, usedSample: false, error: null, autoOpened: false, startedAt: performance.now() });
   state.expanded.clear();
   markPreset(addr);
-  setStatus(`<span class="cw-spin"></span>${chain === "solana" ? "Reading holdings from the Solana RPC…" : "Loading balances across 13 EVM networks…"}`);
+  setStatus(`<span class="cw-spin"></span>${chain === "solana" ? "Loading Solana balances…" : "Loading balances across 13 EVM networks…"}`);
   body.innerHTML = `<div class="cw-loading">${skeletonRows(5)}</div>`;
 
   try {
@@ -442,9 +395,7 @@ async function lookup(address) {
     setStatus(`${v.holdings.filter(W.isShown).length} holdings loaded in ${secs}s.`, "ok");
   } catch (e) {
     if (id !== state.runId) return;
-    const msg = e.rpc
-      ? `${e.rateLimited ? "The Solana RPC is rate limiting requests right now. Wait a minute and try again, or try one of the example wallets." : "Couldn't reach the Solana RPC just now. Wait a minute and try again, or try one of the example wallets."} <a href="https://solscan.io/account/${esc(addr)}" target="_blank" rel="noopener">Open on Solscan ↗</a>`
-      : `Couldn't load this wallet: ${esc(e.message || "unknown error")}. Wait a minute and try again.`;
+    const msg = `Couldn't load this wallet: ${esc(e.message || "unknown error")}. Wait a minute and try again, or try one of the example wallets.`;
     setStatus(msg, "err");
     if (!state.view) body.innerHTML = "";
   }
@@ -550,9 +501,9 @@ async function init() {
   xray = mountXray({
     spec,
     tour: [
-      { id: "lookup", headline: "Holdings: Solana RPC, or one Coingecko endpoint for EVM", body: "Solana holdings come from the Solana RPC (getBalance and getTokenAccountsByOwner). An EVM address uses the wallet balances Coingecko endpoint, which returns priced holdings across 13 networks in one call." },
-      { id: "total", headline: "Prices for 30 tokens per call", body: "The token price Coingecko endpoint takes up to 30 addresses and returns price, 24h change and pool liquidity. The total leaves out tokens with under $10K of liquidity." },
-      { id: "holdings", headline: "Names and logos from tokens/multi", body: "The RPC returns mint addresses only. The tokens/multi Coingecko endpoint returns name, symbol, logo and coin ID for 30 of them per call." },
+      { id: "lookup", headline: "Every holding, priced, in one call", body: "The wallet balances Coingecko endpoint returns a wallet's tokens with balance, price, value, 24h change and pool liquidity. It covers Solana, or 13 EVM networks in one call." },
+      { id: "total", headline: "A total you can trust", body: "Values come straight from wallet balances. The total leaves out tokens with under $10K of pool liquidity, and tokens the API can't value (look-alike or illiquid tokens) stay unpriced." },
+      { id: "holdings", headline: "Logos from tokens/multi", body: "The tokens/multi Coingecko endpoint returns logos and the top pool for 30 tokens per call, so every row gets its icon and a chart." },
       { id: "pnl", headline: "PnL per token from wallet PnL", body: "One call returns realized and unrealized PnL, average buy and sell price, and trade counts for each token the wallet traded on Solana." },
       { id: "safety", headline: "Safety badge from token info", body: "Token info returns the GT Score, mint and freeze authority and the top 10 holders' share. It's one call per token, so the top 8 holdings load first and the rest on demand." },
       { id: "rwa", headline: "Tokenized stocks matched by contract address", body: "Each RWA issuer's token list includes its contract address on every chain. A holding is flagged when its address is in that list." },

@@ -9,7 +9,7 @@ export const RECIPES = [
     pitch: "Connect a Solana wallet or paste any address. See every holding priced, PnL per token, a safety badge, and tokenized stocks flagged.",
     status: "live",
     demo: "live",
-    endpoints: ["/onchain/simple/networks/{network}/token_price/{addresses}", "/onchain/networks/{network}/tokens/multi/{addresses}", "/onchain/networks/{network}/tokens/{address}/info", "/onchain/wallets/{address}/pnl", "/onchain/wallets/{address}/balances", "/rwas/issuers/{id}"],
+    endpoints: ["/onchain/wallets/{address}/balances", "/onchain/wallets/{address}/pnl", "/onchain/networks/{network}/tokens/multi/{addresses}", "/onchain/networks/{network}/tokens/{address}/info", "/rwas/issuers/{id}"],
   },
   {
     slug: "market-agent",
@@ -19,7 +19,7 @@ export const RECIPES = [
     status: "recorded",
     demo: "recorded",
     demoNote: "Recorded: this demo replays a saved run, so everyone sees the same flow. The source runs it live with your own Coingecko API key and AI model API key.",
-    endpoints: ["/news", "/insights", "/search/trending", "/coins/top_gainers_losers", "/onchain/wallets/{address}/pnl", "/onchain/networks/{network}/tokens/multi/{addresses}", "/coins/{id}/market_chart/range"],
+    endpoints: ["/news", "/insights", "/search/trending", "/coins/top_gainers_losers", "/onchain/wallets/{address}/balances", "/onchain/wallets/{address}/pnl", "/coins/{id}/market_chart/range"],
   },
   {
     slug: "trading-screener",

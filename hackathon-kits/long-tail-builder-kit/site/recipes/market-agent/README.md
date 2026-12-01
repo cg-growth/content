@@ -13,7 +13,7 @@ The source runs it live with your own Coingecko API key and AI model API key: lo
 ## How it works
 
 ```
-question ─▶ your model (tool use) ─▶ get_wallet_holdings ─▶ Solana RPC balances ─▶ Coingecko token data (coin IDs, prices)
+question ─▶ your model (tool use) ─▶ get_wallet_holdings ─▶ Coingecko wallet balances (amounts, prices, coin IDs)
                               ├▶ get_price_history ─▶ 24h price of the largest holdings ─▶ portfolio chart
                               ├▶ get_news / get_insights ─▶ match related_coin_ids to the wallet's coin IDs
                               ├▶ get_price_since ─▶ price from the headline's posted_at to now
@@ -21,7 +21,7 @@ question ─▶ your model (tool use) ─▶ get_wallet_holdings ─▶ Solana R
                         ◀── brief, each number cited as {{c4|$1.2M}}
 ```
 
-- **Holdings.** The Coingecko wallet balances endpoint doesn't cover Solana yet, so balances come from the Solana RPC (`getBalance`, `getTokenAccountsByOwner`). The page reads them through the kit's own `/api/solana-rpc` route, with Solana's public mainnet RPC behind it. If that RPC is rate limiting, the page says so and the agent answers without balances. The [tokens data endpoint](https://docs.coingecko.com/reference/tokens-data-contract-addresses) then prices up to 50 tokens per call and returns each token's `coingecko_coin_id`. Only tokens listed on Coingecko are valued.
+- **Holdings.** One call to Coingecko's [wallet balances endpoint](https://docs.coingecko.com/reference/wallet-token-balances) (`networks=solana`) returns every token in the wallet, largest first, with its balance, USD price and value, 24h price change and `coingecko_coin_id`. Native SOL comes back with the address `11111111111111111111111111111111`. The tool asks for holdings worth $1 or more (`value_usd_min=1`, up to 100 per call) and values only tokens with a Coingecko coin ID and a USD value. A `null` value means the token is unpriced, which is common for look-alike tokens.
 - **Linking news to holdings.** Every item from [/news](https://docs.coingecko.com/reference/news) and [/insights](https://docs.coingecko.com/reference/insights) has `related_coin_ids`. The agent matches those to the holdings' coin IDs, and can also ask `/news?coin_id=` for one coin.
 - **Grounding.** Every tool result carries call ids. The system prompt makes the model cite them for every number (`{{c4,c7|$1.2M}}`), and the page turns each citation into a link to the call and its response.
 - **Charts.** The page draws them from the tool results, with no chart library: the portfolio line is each large holding's current balance times its [price history](https://docs.coingecko.com/reference/coins-id-market-chart), and the headline sparklines come from [market_chart/range](https://docs.coingecko.com/reference/coins-id-market-chart-range) with the headline time marked. Logos come from `site/assets/wall.json`.
@@ -47,8 +47,8 @@ From [`xray.json`](./xray.json):
 
 | What | Coingecko endpoint |
 |---|---|
-| Every holding, priced, with its coin ID | [`/onchain/networks/solana/tokens/multi/{addresses}`](https://docs.coingecko.com/reference/tokens-data-contract-addresses) |
-| 24h change per holding, coin prices | [`/simple/price`](https://docs.coingecko.com/reference/simple-price) |
+| Every holding, priced, with its coin ID and 24h change | [`/onchain/wallets/{address}/balances`](https://docs.coingecko.com/reference/wallet-token-balances) |
+| Coin prices (live mode tool) | [`/simple/price`](https://docs.coingecko.com/reference/simple-price) |
 | Portfolio chart, 24h | [`/coins/{id}/market_chart`](https://docs.coingecko.com/reference/coins-id-market-chart) |
 | Headlines linked to holdings | [`/news`](https://docs.coingecko.com/reference/news) |
 | Short coin insights | [`/insights`](https://docs.coingecko.com/reference/insights) |
@@ -58,7 +58,7 @@ From [`xray.json`](./xray.json):
 | What people are searching for | [`/search/trending`](https://docs.coingecko.com/reference/trending-search) |
 | Wallet PnL on Solana (live mode tool) | [`/onchain/wallets/{address}/pnl`](https://docs.coingecko.com/reference/wallet-pnl) |
 
-Solana balances come from the Solana RPC (`getBalance`, `getTokenAccountsByOwner`), not Coingecko. Everything works with the free Analyst access for registered hackathon builders.
+Everything, wallet balances included, comes from the Coingecko API and works with the free Analyst access for registered hackathon builders.
 
 ## Run it locally
 
@@ -69,7 +69,7 @@ cp env.example .env          # add your COINGECKO_API_KEY
 node dev/server.mjs          # open http://localhost:5173/recipes/market-agent/
 ```
 
-The replay needs nothing else. For live mode, pick your AI model provider on the page and paste your key. Coingecko calls then use the `COINGECKO_API_KEY` from your `.env`, and wallet balances go through the dev server's `/api/solana-rpc` route, the same route as the hosted kit.
+The replay needs nothing else. For live mode, pick your AI model provider on the page and paste your key. Coingecko calls, wallet balances included, then use the `COINGECKO_API_KEY` from your `.env`.
 
 ### Re-record the demo runs
 
@@ -98,7 +98,7 @@ node agent.js --question "What moved my portfolio today?"
 WEBHOOK_URL=https://hooks.slack.com/... node agent.js  # also post the brief
 ```
 
-Needs Node 22 or later. Coingecko calls go straight to `pro-api.coingecko.com` with the `x-cg-pro-api-key` header. Solana balances use `SOLANA_RPC`, which defaults to Solana's public mainnet RPC (it answers server requests). `AI_API_KEY` can also be the provider's usual variable: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY` or `GEMINI_API_KEY`.
+Needs Node 22 or later. Coingecko calls go straight to `pro-api.coingecko.com` with the `x-cg-pro-api-key` header. `AI_API_KEY` can also be the provider's usual variable: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY` or `GEMINI_API_KEY`.
 
 ### On a schedule with GitHub Actions
 
@@ -143,7 +143,7 @@ The concept to take from this recipe: an agent that links market data to somethi
 
 - "Change `runner/agent.js` so it only posts to the webhook when a holding is in a headline it hasn't reported before. Keep the reported headline URLs in `runner/runs/state.json`."
 - "Add a tool to `tools.js` that reads `/coins/{id}` and returns each holding's categories, so the agent can say how much of the wallet is in memecoins, AI or RWA tokens, and chart it as bars."
-- "Replace the Solana RPC balance step with Coingecko's `/onchain/wallets/{address}/balances` for EVM wallets, so the same agent works on Base and Ethereum."
+- "Let `get_wallet_holdings` take a network, and pass `networks=eth,base` to Coingecko's `/onchain/wallets/{address}/balances` for EVM addresses, so the same agent works on Base and Ethereum."
 - "Swap the REST tools for the Coingecko MCP server through the Messages API MCP connector, and compare the briefs."
 - "Send the brief to a Telegram bot as a card with one line per holding and a PNG of the 24h portfolio chart."
 
@@ -154,9 +154,10 @@ Questions or stuck? Ask in the [builders Telegram group](https://t.me/+uEoXo_kXp
 - **Recorded on the hosted demo.** A 24/7 agent needs an owner (whose wallet, whose alerts), and the kit has no logins, so the hosted page replays saved runs. The calls and responses are real, and the recording date is on the page.
 - **The preset wallet** is a large public Solana wallet chosen because it holds SOL and many listed Solana tokens. We don't know who controls it, and nothing here is advice about it.
 - **Insights.** `/insights` returned data on the kit's key, but its plan access isn't settled. The agent carries on with news only if it gets a 4xx, and the copy doesn't promise insights.
-- **Valuations** count only tokens listed on Coingecko. Unlisted tokens are skipped, because thin onchain pools can give them misleading prices. Very spam-heavy wallets are priced on their first 150 token accounts.
+- **Valuations** count only tokens listed on Coingecko. Unlisted tokens are skipped, because thin onchain pools can give them misleading prices. Holdings under $1 are skipped, and a wallet with more than 100 holdings worth $1 or more is valued on its largest 100.
 - **The portfolio chart** covers the largest holdings at today's balances, so it shows how today's prices add up, not trades during the day. The same goes for the 24h contribution bars.
 - **Live mode costs money** on your AI model API key: each question makes several model calls with tool use. Use a key with a low spend limit.
 - **Live calls by provider.** The four adapters are tested against mocked responses (`runner/test-providers.mjs`). Each provider's real API can still differ from the mocks, so if one misbehaves, the error on the page quotes the provider's message.
-- **Solana's public RPC** rate limits busy periods. When it does, the live agent answers from market data without wallet balances and says so.
+- **Rate limits.** If the wallet balances call is rate limited in live mode, the agent answers from market data without wallet balances and says so.
+- **24h change per holding** comes from the wallet balances endpoint, which prices tokens from onchain pools, so it can differ slightly from the aggregated price on a coin's Coingecko page.
 - Reference build, not advice. Briefs are information about market data, not recommendations.

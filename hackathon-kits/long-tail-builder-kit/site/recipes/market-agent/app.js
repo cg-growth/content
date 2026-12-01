@@ -4,7 +4,7 @@
 //   1. Replay (default): plays a recorded run from ./data (tool calls into the X-ray call log, then the brief).
 //   2. Live: the visitor's own AI model API key (Anthropic, OpenAI, OpenRouter or Google Gemini), held in memory
 //      only. ./providers.js runs the tool-use loop from the browser; the tools (./tools.js) call Coingecko through
-//      cgGet() and the kit's proxy, and read Solana balances through the kit's /api/solana-rpc route.
+//      cgGet() and the kit's proxy, wallet balances included.
 
 import { cgGet, replayCall, loadJSON, esc, shortAddr } from "../../shared/cg.js";
 import { mountXray } from "../../shared/xray.js";
@@ -12,9 +12,6 @@ import { TOOL_DEFS, createTools, systemPrompt } from "./tools.js";
 import { loadLogos, blockHTML, toolVisual, portfolioCard } from "./viz.js";
 import { PROVIDERS, ANTHROPIC_MODELS, ANTHROPIC_DEFAULT, ProviderError, keyMismatch, listModels, pickDefault, runAgent } from "./providers.js";
 
-// Solana RPC for the live mode: the kit's own route (POST, JSON-RPC body), with Solana's public mainnet RPC
-// behind it on the hosted kit and in dev/server.mjs. Same route as the wallet recipe.
-const KIT_RPC = new URL("../../api/solana-rpc", import.meta.url).href;
 const MAX_TURNS = 10;
 const DEFAULT_RUN = "news";
 
@@ -29,7 +26,7 @@ const TOOL_XRAY = {
 };
 const DOCS = "https://docs.coingecko.com/reference/";
 const TOOL_ENDPOINTS = {
-  get_wallet_holdings: [["/onchain/networks/solana/tokens/multi/{addresses}", "tokens-data-contract-addresses"], ["/simple/price", "simple-price"]],
+  get_wallet_holdings: [["/onchain/wallets/{address}/balances", "wallet-token-balances"]],
   get_news: [["/news", "news"]],
   get_insights: [["/insights", "insights"]],
   get_trending: [["/search/trending", "trending-search"]],
@@ -112,9 +109,8 @@ function addTool(feed, tool, input) {
       const d = document.createElement("details");
       d.className = "ma-call" + (c.status >= 400 || c.status === 0 ? " err" : "");
       d.dataset.call = c.id;
-      const rpc = c.api === "solana-rpc";
       d.innerHTML = `
-        <summary><span class="ma-cid">${esc(c.id)}</span><span class="ma-m ${rpc ? "rpc" : ""}">${esc(c.method)}</span><span class="ma-path">${esc(c.path)}</span><span class="ma-cmeta">${esc(String(c.status))}${c.ms ? ` · ${c.ms} ms` : ""}</span></summary>
+        <summary><span class="ma-cid">${esc(c.id)}</span><span class="ma-m">${esc(c.method)}</span><span class="ma-path">${esc(c.path)}</span><span class="ma-cmeta">${esc(String(c.status))}${c.ms ? ` · ${c.ms} ms` : ""}</span></summary>
         <pre></pre>`;
       d.addEventListener("toggle", () => {
         const pre = d.querySelector("pre");
@@ -209,13 +205,11 @@ function renderPortfolio(holdings, history) {
 }
 
 function renderRunInfo(run) {
-  const calls = Object.values(run.calls);
-  const cgN = calls.filter((c) => c.api === "coingecko").length;
+  const cgN = Object.values(run.calls).filter((c) => c.api === "coingecko").length;
   $("#ma-run-dl").innerHTML = `
     <dt>Recorded</dt><dd>${esc(fmtDate(run.recorded_at))}</dd>
     <dt>Wallet</dt><dd>${esc(shortAddr(run.wallet))}</dd>
     <dt>Coingecko calls</dt><dd>${cgN}</dd>
-    <dt>Solana RPC calls</dt><dd>${calls.length - cgN}</dd>
     <dt>Run time</dt><dd>${(run.duration_ms / 1000).toFixed(1)} s</dd>`;
 }
 
@@ -312,27 +306,16 @@ async function initReplay() {
 
 let apiKey = ""; // memory only, never written to storage
 let liveAbort = null;
-let rpcNoticeShown = false;
 const liveFeed = $("#byok-feed");
 const liveStatus = $("#byok-status");
 const errEl = $("#byok-error");
 const CUSTOM = "__custom";
 // the model list for the provider and key in the form
 const modelState = { provider: "anthropic", key: "", models: null, error: "", loading: false, seq: 0, customChosen: false };
-const RPC_RATE_LIMITED = "The Solana RPC is rate limiting requests right now.";
-const RPC_UNREACHABLE = "Live wallet data can't load here (the kit's Solana route isn't reachable).";
 
 function showError(msg) {
   errEl.textContent = msg;
   errEl.hidden = !msg;
-}
-
-function liveNotice(text) {
-  const p = document.createElement("p");
-  p.className = "ma-warn";
-  p.textContent = text;
-  liveFeed.append(p);
-  scrollFeed(liveFeed, p);
 }
 
 function liveAdapters(onCall) {
@@ -348,42 +331,12 @@ function liveAdapters(onCall) {
     } catch (e) {
       onCall({ id, api: "coingecko", method: "GET", path: shown, status: e.status || 0, ms: Math.round(performance.now() - t0), response: { error: e.message } });
       const err = new Error(e.message);
-      err.status = e.status || 0; err.id = id;
+      // rate limiting is "soft": the holdings tool then returns no balances and the run goes on
+      err.status = e.status || 0; err.id = id; err.soft = e.status === 429;
       throw err;
     }
   }
-  // Solana balances go through the kit's own route only, with Solana's public mainnet RPC behind it.
-  // Rate limiting or a missing route is "soft": the holdings tool then returns no balances and the run goes on.
-  async function rpc(method, params, { xray, trim } = {}) {
-    const id = `c${++n}`;
-    const t0 = performance.now();
-    let status = 0, result = null, error = null, soft = false;
-    try {
-      const res = await fetch(KIT_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-      status = res.status;
-      const j = await res.json().catch(() => null);
-      if (status === 429) { error = RPC_RATE_LIMITED; soft = true; }
-      else if (status === 404 || status === 405 || !j) { error = RPC_UNREACHABLE; soft = true; }
-      else if (j.error) error = j.error.message || "RPC error";
-      else if (!res.ok) error = `HTTP ${status}`;
-      else result = j.result;
-    } catch {
-      error = RPC_UNREACHABLE; soft = true;
-    }
-    const ms = Math.round(performance.now() - t0);
-    const path = `Solana RPC · ${method}`;
-    window.dispatchEvent(new CustomEvent("cg:call", { detail: { method: "POST", path, status: status || "err", ms, source: "live", xray, error: !!error } }));
-    onCall({ id, api: "solana-rpc", method: "POST", path, status: error ? (status >= 400 ? status : 0) : status, ms, response: error ? { error } : trim ? trim(result) : result });
-    if (soft && !rpcNoticeShown) {
-      rpcNoticeShown = true;
-      liveNotice(error === RPC_RATE_LIMITED
-        ? "The Solana RPC is rate limiting requests right now, so the agent carries on without wallet balances."
-        : "Live wallet data can't load here: the kit's Solana route isn't reachable from this page, so the agent carries on without wallet balances.");
-    }
-    if (error) { const err = new Error(soft ? error : `Solana RPC ${method}: ${error}`); err.status = status; err.id = id; err.soft = soft; throw err; }
-    return { id, data: result };
-  }
-  return { cg, rpc };
+  return { cg };
 }
 
 function explain(e, provider, model) {
@@ -478,7 +431,6 @@ async function loadModels() {
 
 async function runLive({ provider, key, model, wallet, question }) {
   liveAbort = new AbortController();
-  rpcNoticeShown = false;
   liveFeed.innerHTML = "";
   addUser(liveFeed, question);
   const label = `${PROVIDERS[provider].label} · ${model}`;
@@ -607,7 +559,7 @@ function initLive() {
     spec,
     tour: [
       { id: "presets", headline: "Recorded runs, one per question", body: "Each question is a saved run of the agent's tools against the live Coingecko API, with every response kept." },
-      { id: "holdings", headline: "Every holding, priced", body: "Solana balances come from the RPC. A Coingecko endpoint prices them, 50 tokens per call, and returns each token's Coingecko coin ID. The chart is the largest holdings at current balances over 24 hours." },
+      { id: "holdings", headline: "Every holding, priced", body: "One call to Coingecko's wallet balances endpoint returns every Solana holding with its balance, USD value, 24h change and Coingecko coin ID. The chart is the largest holdings at current balances over 24 hours." },
       { id: "news", headline: "Headlines linked to holdings", body: "News and insights carry related_coin_ids, which the agent matches to the wallet's coin IDs." },
       { id: "price-since", headline: "How it moved since the headline", body: "One market_chart/range call from the headline's timestamp to now. The dashed line marks when it was posted." },
       { id: "brief", headline: "Every number cites its call", body: "Each number in the brief opens the exact call and response it came from." },

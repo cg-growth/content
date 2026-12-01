@@ -29,8 +29,6 @@ try {
 } catch { /* unreadable .env: fall back to the hosted proxy */ }
 
 const KEY = process.env.COINGECKO_API_KEY || "";
-// Solana JSON-RPC for wallet holdings. Defaults to Solana's own public mainnet RPC, which answers server-side calls.
-const SOLANA_RPC = process.env.SOLANA_RPC || "https://api.mainnet-beta.solana.com";
 const KIT_PROXY_BASE = (process.env.KIT_PROXY_BASE || "https://faint-thicket-5vqq.here.now").replace(/\/$/, "");
 
 const proxy = JSON.parse(readFileSync(path.join(SITE, ".herenow/proxy.json"), "utf8")).proxies;
@@ -84,24 +82,8 @@ async function serveApi(res, url) {
   }
 }
 
-// POST /api/solana-rpc: the same route the hosted kit declares in proxy.json, forwarded server-side so the
-// browser never calls the public RPC directly (it refuses browser origins).
-async function serveRpc(req, res) {
-  if (req.method !== "POST") { res.writeHead(405, { "content-type": "text/plain" }).end("POST only"); return; }
-  const chunks = [];
-  for await (const c of req) chunks.push(c);
-  try {
-    const r = await fetch(SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: Buffer.concat(chunks) });
-    res.writeHead(r.status, { "content-type": r.headers.get("content-type") || "application/json", "cache-control": "no-store" });
-    res.end(Buffer.from(await r.arrayBuffer()));
-  } catch (e) {
-    res.writeHead(502, { "content-type": "application/json" }).end(JSON.stringify({ error: String(e.message || e) }));
-  }
-}
-
 http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
-  if (url.pathname === "/api/solana-rpc") return serveRpc(req, res);
   if (url.pathname.startsWith("/api/cg/") || url.pathname.startsWith("/api/cg-live/")) return serveApi(res, url);
   return serveStatic(res, url.pathname);
 }).listen(PORT, () => {

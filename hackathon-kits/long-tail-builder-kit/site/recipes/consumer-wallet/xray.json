@@ -1,42 +1,45 @@
 {
   "lookup": {
-    "title": "Any wallet, two sources",
-    "why": "Coingecko's wallet balances endpoint covers EVM networks, not Solana yet. So a Solana address is read from the Solana RPC (SOL balance plus Token and Token-2022 accounts), and an EVM address uses one Coingecko call that returns every holding already priced across 13 networks.",
+    "title": "Any wallet, one call",
+    "why": "The wallet balances Coingecko endpoint returns every holding with balance, price, value, 24h change and pool liquidity. A Solana address uses networks=solana; an EVM address queries 13 networks in the same call (one VM family per call).",
     "calls": [
       {
         "path": "/onchain/wallets/{address}/balances",
-        "params": "networks=eth,base,arbitrum,bsc,polygon_pos,optimism,avax,hyperevm,linea,zksync,unichain,world-chain,monad",
-        "docs": "https://docs.coingecko.com/reference/wallet-token-balances"
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances",
+        "params": "networks=solana"
+      },
+      {
+        "path": "/onchain/wallets/{address}/balances",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances",
+        "params": "networks=eth,base,arbitrum,bsc,polygon_pos,optimism,avax,hyperevm,linea,zksync,unichain,world-chain,monad"
       }
-    ],
-    "source": "Solana RPC: getBalance, getTokenAccountsByOwner (Token and Token-2022 programs, jsonParsed)"
+    ]
   },
   "total": {
     "title": "Every holding, priced",
-    "why": "Solana tokens are priced 30 at a time, with 24h change and total pool liquidity in the same call. The total and allocation bar add up balance times price, and skip tokens with under $10K of pool liquidity (the recipe's own rule).",
-    "calls": [
-      {
-        "path": "/onchain/simple/networks/solana/token_price/{addresses}",
-        "params": "include_24hr_price_change=true&include_total_reserve_in_usd=true&include_market_cap=true",
-        "docs": "https://docs.coingecko.com/reference/onchain-simple-price"
-      }
-    ],
-    "source": "Balances from the Solana RPC"
-  },
-  "networks": {
-    "title": "Value per network",
-    "why": "For EVM wallets the balances response includes the wallet's value on each network, so the split needs no extra call.",
+    "why": "The total and allocation bar add up each holding's value from the balances response, and skip tokens with under $10K of pool liquidity (the recipe's own rule). Tokens the API can't value, such as look-alike tokens, stay unpriced.",
     "calls": [
       {
         "path": "/onchain/wallets/{address}/balances",
-        "params": "networks=eth,base,\u2026",
-        "docs": "https://docs.coingecko.com/reference/wallet-token-balances"
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances",
+        "params": "networks=solana"
+      }
+    ]
+  },
+  "networks": {
+    "title": "Value per network",
+    "why": "The balances response includes the wallet's value on each network, so the split needs no extra call.",
+    "calls": [
+      {
+        "path": "/onchain/wallets/{address}/balances",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances",
+        "params": "networks=eth,base,…"
       }
     ]
   },
   "holdings": {
-    "title": "Names and logos, 30 at a time",
-    "why": "The RPC only returns mint addresses. One multi-token call turns up to 30 of them into a name, symbol, logo, Coingecko coin ID and top pool.",
+    "title": "Logos and top pools, 30 at a time",
+    "why": "One multi-token call adds the logo, Coingecko coin ID and top pool for up to 30 holdings. The top pool feeds the price chart.",
     "calls": [
       {
         "path": "/onchain/networks/{network}/tokens/multi/{addresses}",
@@ -46,12 +49,12 @@
   },
   "price": {
     "title": "Price and 24h change",
-    "why": "Same batched call as the total: price, 24h change, liquidity and market cap for up to 30 tokens. EVM wallets get these fields inside the balances response.",
+    "why": "Price, value and 24h change come in each holding of the balances response.",
     "calls": [
       {
-        "path": "/onchain/simple/networks/solana/token_price/{addresses}",
-        "params": "include_24hr_price_change=true&include_total_reserve_in_usd=true",
-        "docs": "https://docs.coingecko.com/reference/onchain-simple-price"
+        "path": "/onchain/wallets/{address}/balances",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances",
+        "params": "networks=solana"
       }
     ]
   },
@@ -124,13 +127,13 @@
     ]
   },
   "liquidity": {
-    "title": "Liquidity and market cap",
-    "why": "Total liquidity across the token's pools and its market cap come back in the batched price call. Liquidity is what the $10K rule checks.",
+    "title": "Liquidity",
+    "why": "Total liquidity across the token's pools comes in the balances response as total_reserve_in_usd. Liquidity is what the $10K rule checks.",
     "calls": [
       {
-        "path": "/onchain/simple/networks/solana/token_price/{addresses}",
-        "params": "include_total_reserve_in_usd=true&include_market_cap=true",
-        "docs": "https://docs.coingecko.com/reference/onchain-simple-price"
+        "path": "/onchain/wallets/{address}/balances",
+        "docs": "https://docs.coingecko.com/reference/wallet-token-balances",
+        "params": "networks=solana"
       }
     ]
   }

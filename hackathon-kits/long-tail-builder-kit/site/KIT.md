@@ -25,7 +25,7 @@ Read this file before writing code for a Long Tail project. It covers auth, the 
 
 - Network ID for onchain paths: `solana` (e.g. `/onchain/networks/solana/tokens/{address}/info`).
 - SOL (wrapped) address: `So11111111111111111111111111111111111111112`.
-- **Solana wallet data:** use `/onchain/wallets/{address}/pnl?networks=solana` for realized and unrealized PnL (with a per-token breakdown) and `/onchain/networks/solana/wallets/{address}/trades` for trade history. For live token balances, read token accounts from a Solana RPC (`getBalance`, plus `getTokenAccountsByOwner` for both the Token and Token-2022 programs; https://solana.com/docs/rpc/http/gettokenaccountsbyowner), then price them in one call with `/onchain/simple/networks/solana/token_price/{addresses}` and enrich them with token info. (`/onchain/wallets/{address}/balances` and `/transfers` currently serve EVM networks, so use the RPC route for Solana balances.)
+- **Solana wallet data:** every wallet endpoint supports Solana. `/onchain/wallets/{address}/balances?networks=solana` returns a wallet's top 50 holdings by value, each with balance, price, value, 24h change and pool liquidity (native SOL included, address `11111111111111111111111111111111`; a null `value_usd` means the token couldn't be valued, as with look-alike tokens). `/onchain/networks/solana/wallets/{address}/transfers` lists token transfers, `/onchain/wallets/{address}/pnl?networks=solana` gives realized and unrealized PnL per token, and `/onchain/networks/solana/wallets/{address}/trades` gives trade history. Add logos with `/onchain/networks/solana/tokens/multi/{addresses}` and safety with token info.
 - Megafilter's `no_honeypot` check isn't supported on Solana. Use `checks=good_gt_score` plus Token Info's `mint_authority`, `freeze_authority` and holder distribution.
 - Top traders (Beta) only cover tokens created after 1 Sep 2023, and exclude stablecoins and wrapped native tokens.
 
@@ -44,7 +44,8 @@ Read this file before writing code for a Long Tail project. It covers auth, the 
 | Top traders of a token | `/onchain/networks/{network}/tokens/{address}/top_traders` | Analyst+ |
 | Wallet PnL (Solana supported) | `/onchain/wallets/{address}/pnl` | Analyst+ |
 | Wallet trades | `/onchain/networks/{network}/wallets/{address}/trades` | Analyst+ |
-| Wallet balances (EVM only) | `/onchain/wallets/{address}/balances` | Analyst+ |
+| Wallet balances (Solana and EVM) | `/onchain/wallets/{address}/balances` | Analyst+ |
+| Wallet token transfers | `/onchain/networks/{network}/wallets/{address}/transfers` | Analyst+ |
 | Coin prices and market data | `/simple/price`, `/coins/markets`, `/coins/{id}` | All |
 | Price history | `/coins/{id}/market_chart`, `/coins/{id}/market_chart/range` | All |
 | Trending, gainers and losers | `/search/trending`, `/coins/top_gainers_losers` | All / Paid |
@@ -58,7 +59,7 @@ Full list: https://docs.coingecko.com/reference/endpoint-overview
 
 Each recipe is in `site/recipes/<slug>/` of https://github.com/cg-growth/content/tree/main/hackathon-kits/long-tail-builder-kit. Its `xray.json` maps every UI element to the endpoints behind it. Learn from them; don't resubmit them. Reskinned recipes aren't considered for prizes.
 
-- **Consumer Apps: wallet interface** (`consumer-wallet`). Solana wallet holdings via RPC, priced with onchain token price; token info for logos and safety; wallet PnL; EVM wallets via balances.
+- **Consumer Apps: wallet interface** (`consumer-wallet`). Holdings already priced from wallet balances (Solana, or 13 EVM networks); tokens/multi for logos; token info for safety; wallet PnL.
 - **AI Agents: 24/7 market agent** (`market-agent`). News, insights and movers linked to a wallet's holdings through `related_coin_ids`; price move since each headline via market chart range. Every number in the brief comes from a tool call.
 - **Trading: screener with a decision log** (`trading-screener`). Megafilter on Solana, then token info, top holders and top traders (with their wallet PnL) feed a signal score and a Buy / Watch / Avoid decision with reasons. Paper only.
 - **Analytics: tokenized stocks on Solana** (`rwa-analytics`). Tokenization share from category market caps, every issuer of one stock via `/rwas/{id}`, issuer leaderboard, and Solana pools per token.

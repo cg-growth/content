@@ -96,14 +96,6 @@
       },
       "rateLimit": "300/hour/ip"
     },
-    "/api/solana-rpc": {
-      "upstream": "https://api.mainnet-beta.solana.com",
-      "method": "POST",
-      "headers": {
-        "accept": "application/json"
-      },
-      "rateLimit": "300/hour/ip"
-    },
     "/api/cg-live/onchain/networks/*": {
       "upstream": "https://pro-api.coingecko.com/api/v3/onchain/networks",
       "method": "GET",

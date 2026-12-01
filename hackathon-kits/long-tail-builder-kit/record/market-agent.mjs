@@ -4,9 +4,9 @@
 //   node record/market-agent.mjs news moved      # only some presets
 //   WALLET=<solana address> node record/market-agent.mjs
 //
-// No dependencies (Node 22+, which loads the shared ES module tools.js without a package.json). Coingecko calls go to the hosted kit proxy (KIT_BASE), so no key is needed;
-// Solana balances come from the public RPC (SOLANA_RPC). Writes site/recipes/market-agent/data/run-<id>.json
-// and data/runs.json.
+// No dependencies (Node 22+, which loads the shared ES module tools.js without a package.json). Every call,
+// wallet balances included, goes to Coingecko through the hosted kit proxy (KIT_BASE), so no key is needed.
+// Writes site/recipes/market-agent/data/run-<id>.json and data/runs.json.
 //
 // How the recordings are made: each preset is a fixed sequence of the agent's tool calls (the same tools the
 // live agent uses, from site/recipes/market-agent/tools.js). Every call's path, params, status, duration and a
@@ -22,7 +22,6 @@ import { createTools, portfolioSeries } from "../site/recipes/market-agent/tools
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "site/recipes/market-agent/data");
 const KIT_BASE = (process.env.KIT_BASE || "https://faint-thicket-5vqq.here.now/api/cg").replace(/\/$/, "");
-const RPC = process.env.SOLANA_RPC || "https://api.mainnet-beta.solana.com";
 // Preset: a large public Solana wallet that holds SOL plus many listed Solana tokens.
 const WALLET = process.env.WALLET || "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5";
 
@@ -65,21 +64,7 @@ function newRun(id) {
     }
   }
 
-  async function rpc(method, params, { xray, trim } = {}) {
-    const id = `c${++n}`;
-    for (let attempt = 0; ; attempt++) {
-      const t0 = performance.now();
-      const res = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-      const ms = Math.round(performance.now() - t0);
-      if (res.status === 429 && attempt < 4) { await sleep(3000 * (attempt + 1)); continue; }
-      const j = await res.json().catch(() => ({}));
-      run.calls[id] = { id, api: "solana-rpc", method: "POST", path: `Solana RPC · ${method}`, status: res.status, ms, xray, response: trim ? trim(j.result) : j.result };
-      if (!res.ok || j.error) { const err = new Error(`RPC ${method} failed`); err.status = res.status; err.id = id; throw err; }
-      return { id, data: j.result };
-    }
-  }
-
-  const tools = createTools({ cg, rpc });
+  const tools = createTools({ cg });
   const think = (text) => run.steps.push({ type: "think", text });
   async function use(tool, input) {
     const before = n;
@@ -170,7 +155,7 @@ const PLANS = {
     const newsCalls = [...new Set(items.map((x) => x.call))];
     const matchedHold = [...byCoin.keys()].map((id) => held.get(id));
     const mv = matchedHold.reduce((s, h) => s + h.value_usd, 0);
-    const holdCalls = [H.call_ids.token_accounts, H.call_ids.token_data, H.call_ids.prices_24h, H.call_ids.sol_balance];
+    const holdCalls = [H.call_ids.balances];
     const blocks = [];
     if (!matchedHold.length) {
       blocks.push({ p: `None of the wallet's ${R(holdCalls, H.listed_tokens + " listed holdings")} appear in the last 24 hours of Coingecko news.` });
@@ -213,7 +198,7 @@ const PLANS = {
     const rows = H.holdings.filter((h) => h.change_24h_pct !== null).map((h) => ({ ...h, usd: h.value_usd - h.value_usd / (1 + h.change_24h_pct / 100) }));
     const total = rows.reduce((s, h) => s + h.usd, 0);
     const p = (total / (H.total_value_usd - total)) * 100;
-    const all = [H.call_ids.sol_balance, H.call_ids.token_accounts, H.call_ids.token_data, H.call_ids.prices_24h];
+    const all = [H.call_ids.balances];
     const drags = rows.filter((h) => h.usd < 0).sort((a, b) => a.usd - b.usd).slice(0, 3);
     const lifts = rows.filter((h) => h.usd > 0).sort((a, b) => b.usd - a.usd).slice(0, 3);
     const heldIds = new Set(H.holdings.map((h) => h.coin_id));
@@ -244,7 +229,7 @@ const PLANS = {
     const heldTrend = T.coins.filter((c) => heldIds.has(c.id));
     const gainersNotHeld = M.top_gainers.filter((c) => !heldIds.has(c.id) && !T.coins.some((t) => t.id === c.id)).slice(0, 3);
     think(`${notHeld.length} of the ${T.coins.length} trending coins aren't in the wallet. Listing them with their moves.`);
-    const all = [H.call_ids.token_accounts, H.call_ids.token_data];
+    const all = [H.call_ids.balances];
     const coin = (c, call, chg) => ({ symbol: c.symbol, name: c.name, change_pct: chg, rank: c.market_cap_rank ? R(call, "#" + c.market_cap_rank) : null, change: chg !== null && chg !== undefined ? R(call, pct(chg)) : null });
     const blocks = [
       { p: `${R([T.call_id, ...all], String(notHeld.length))} of the ${R(T.call_id, String(T.coins.length))} coins trending in Coingecko searches today aren't held here.${heldTrend.length ? ` The wallet already holds ${list(heldTrend.map((c) => sym(c.symbol)))}.` : ""}` },

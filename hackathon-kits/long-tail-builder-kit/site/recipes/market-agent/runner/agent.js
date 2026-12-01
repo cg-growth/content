@@ -8,9 +8,8 @@
 //   node agent.js --question "What moved my portfolio today?"
 //
 // Same tools (../tools.js) and the same agent loop and provider adapters (../providers.js) as the kit page, but
-// Coingecko calls go straight to the Pro API with your key, and Solana balances come from SOLANA_RPC (defaults to
-// Solana's public mainnet RPC, which answers server requests). AI_MODEL picks the model; without it the runner
-// loads your key's model list and picks the same default as the page. No npm install needed (Node 22+).
+// every Coingecko call, wallet balances included, goes straight to the Pro API with your key. AI_MODEL picks the
+// model; without it the runner loads your key's model list and picks the same default as the page. No npm install needed (Node 22+).
 // Optional: WEBHOOK_URL posts each brief as JSON { text, content } (works with Slack and Discord webhooks).
 // Each run is also saved to runs/<timestamp>.json with every call it made, so any number can be traced.
 
@@ -22,7 +21,6 @@ import { PROVIDERS, ANTHROPIC_DEFAULT, ProviderError, listModels, pickDefault, r
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CG_BASE = "https://pro-api.coingecko.com/api/v3";
-const SOLANA_RPC = process.env.SOLANA_RPC || "https://api.mainnet-beta.solana.com";
 const MAX_TURNS = 10;
 
 const args = process.argv.slice(2);
@@ -75,16 +73,7 @@ async function runOnce() {
     calls[id] = { path: p + qs(params), status: res.status, ms, response: trim ? trim(data) : undefined };
     return { id, data };
   }
-  async function rpc(method, params, { trim } = {}) {
-    const id = `c${++n}`;
-    const t0 = Date.now();
-    const res = await fetch(SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-    const j = await res.json().catch(() => ({}));
-    calls[id] = { path: `Solana RPC · ${method}`, status: res.status, ms: Date.now() - t0, response: trim ? trim(j.result) : undefined };
-    if (!res.ok || j.error) throw Object.assign(new Error(`Solana RPC ${method}: ${j.error?.message || res.status}`), { status: res.status, id });
-    return { id, data: j.result };
-  }
-  const tools = createTools({ cg, rpc });
+  const tools = createTools({ cg });
 
   const res = await runAgent({
     provider: PROVIDER, key: AI_KEY, model: MODEL, modelInfo: MODEL_INFO,

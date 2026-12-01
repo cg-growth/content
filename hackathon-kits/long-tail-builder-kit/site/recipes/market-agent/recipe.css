@@ -80,7 +80,6 @@
 .ma-call[open] summary::before { content: "▾"; }
 .ma-cid { font-weight: 600; color: var(--bg); background: var(--fg-2); border-radius: 4px; padding: 1px 5px; }
 .ma-m { color: var(--blue); }
-.ma-m.rpc { color: var(--purple); }
 .ma-path { overflow-wrap: anywhere; word-break: break-all; min-width: 0; flex: 1 1 200px; }
 .ma-cmeta { color: var(--muted); white-space: nowrap; }
 .ma-call.err .ma-cmeta { color: var(--red); }

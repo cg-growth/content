@@ -1,4 +1,4 @@
-// Offline tests for ../providers.js: each provider's request and response mapping against a mocked fetch.
+// Offline tests for ../providers.js (each provider's request and response mapping against a mocked fetch) and the holdings tool in ../tools.js.
 // No keys, no network.   node runner/test-providers.mjs
 import assert from "node:assert/strict";
 import { TOOL_DEFS, createTools } from "../tools.js";
@@ -333,18 +333,50 @@ await test("adapters exist for all four providers", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// tools.js: a soft Solana RPC failure (rate limited, route unreachable) doesn't end the run
+// tools.js: get_wallet_holdings reads Coingecko's wallet balances endpoint
 // ---------------------------------------------------------------------------------------------
 
-await test("get_wallet_holdings returns no balances (with the reason) when the RPC fails softly", async () => {
-  const rpc = async () => { throw Object.assign(new Error("The Solana RPC is rate limiting requests right now."), { soft: true, status: 429, id: "c1" }); };
-  const tools = createTools({ rpc, cg: async () => { throw new Error("not called"); } });
-  const out = await tools.get_wallet_holdings({ address: "ABC" });
+const BAL = {
+  data: { id: "ABC", type: "wallet_balance", attributes: {
+    wallet_address: "ABC", total_value_usd: "1000.5", total_holdings: 4,
+    networks: [{ network: "solana", value_usd: "1000.5", holdings: 4, last_updated_at: "2026-12-01T03:51:23Z" }],
+    balances: [
+      { network: "solana", address: "Mint1", token_type: "spl", name: "Tesla xStock", symbol: "TSLAx", decimals: 8, coingecko_coin_id: "tesla-xstock", balance_raw: "200000000", balance: "2", price_usd: "412.20", value_usd: "824.40", h24_price_change_percentage: "1.20" },
+      { network: "solana", address: "11111111111111111111111111111111", token_type: "native", name: "Solana", symbol: "SOL", decimals: 9, coingecko_coin_id: "solana", balance_raw: "2000000000", balance: null, price_usd: "72.18", value_usd: "144.36", h24_price_change_percentage: "-2.5" },
+      { network: "solana", address: "Fake", token_type: "spl", name: "USD Coin", symbol: "USDC", decimals: 6, coingecko_coin_id: null, balance_raw: "593980860000", balance: "593980.86", price_usd: "0.989", value_usd: null, h24_price_change_percentage: null },
+      { network: "solana", address: "Look", token_type: "spl", name: "dogwifhat", symbol: "WIF", decimals: 6, coingecko_coin_id: null, balance_raw: "1", balance: "31.74", price_usd: "1", value_usd: "31.74", h24_price_change_percentage: null },
+    ],
+  } },
+};
+
+await test("get_wallet_holdings makes one balances call and values listed, priced tokens only", async () => {
+  const seen = [];
+  const cg = async (path, params, opts) => { seen.push([path, params, opts.xray]); return { id: "c1", data: BAL }; };
+  const out = await createTools({ cg }).get_wallet_holdings({ address: "ABC" });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0][0], "/onchain/wallets/ABC/balances");
+  assert.equal(seen[0][1].networks, "solana");
+  assert.equal(seen[0][2], "holdings");
+  assert.deepEqual(out.holdings.map((h) => h.symbol), ["TSLAx", "SOL"]);
+  assert.equal(out.total_value_usd, 968.76);
+  assert.equal(out.listed_tokens, 2);
+  assert.equal(out.unlisted_or_unpriced_tokens, 2);
+  const sol = out.holdings[1];
+  assert.equal(sol.coin_id, "solana");
+  assert.equal(sol.amount, 2); // falls back to balance_raw / 10^decimals
+  assert.equal(sol.change_24h_pct, -2.5);
+  assert.deepEqual(sol.refs, { amount: "c1", price: "c1", change_24h: "c1" });
+  assert.deepEqual(out.call_ids, { balances: "c1" });
+});
+
+await test("get_wallet_holdings returns no balances (with the reason) when the call fails softly", async () => {
+  const cg = async () => { throw Object.assign(new Error("Coingecko API 429 (rate limited, try again in a minute)"), { soft: true, status: 429, id: "c1" }); };
+  const out = await createTools({ cg }).get_wallet_holdings({ address: "ABC" });
   assert.equal(out.balances_unavailable, true);
-  assert.match(out.warning, /rate limiting requests right now/);
+  assert.match(out.warning, /rate limited/);
   assert.deepEqual(out.holdings, []);
   // a hard failure (the recorder and the runner) still throws
-  const hard = createTools({ rpc: async () => { throw new Error("boom"); }, cg: async () => ({}) });
+  const hard = createTools({ cg: async () => { throw new Error("boom"); } });
   await assert.rejects(hard.get_wallet_holdings({ address: "ABC" }), /boom/);
 });
 

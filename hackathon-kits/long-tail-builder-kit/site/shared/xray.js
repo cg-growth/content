@@ -12,7 +12,7 @@
 //   calls: [{ path: "/onchain/simple/networks/solana/token_price/{addresses}",
 //             params: "include_24hr_price_change=true", plan: "Analyst+" | "All plans",
 //             docs: "https://docs.coingecko.com/reference/onchain-simple-price" }],
-//   source: "Solana RPC" (optional, for non-Coingecko data, shown as a note)
+//   source: "Telegram Bot API" (optional, for non-Coingecko data, shown as a note)
 // }
 // tour = array of ids (or {id, headline, body}) walked in order by "Take the tour".
 

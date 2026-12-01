@@ -4,16 +4,12 @@
 //   - record/market-agent.mjs, which records the hosted demo's runs from the kit proxy
 //   - runner/agent.js, the 24/7 version you run on a schedule with your own keys
 //
-// Each runtime passes two adapters:
+// Each runtime passes one adapter:
 //   cg(path, params, { xray, trim })   -> { id, data }   GET a Coingecko API path (throws { status, id } on HTTP errors)
-//   rpc(method, params, { xray, trim }) -> { id, data }  call the Solana JSON-RPC
 // and gets back handlers keyed by tool name. `id` is the call id ("c4") that the brief cites, so every
 // number the agent writes can link back to the call it came from. `trim` shrinks a response for logs.
 
-export const SOL_MINT = "So11111111111111111111111111111111111111112";
-const TOKEN_PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"];
-const MULTI_MAX = 50; // tokens/multi takes up to 50 addresses on Analyst and above
-const MAX_MINTS = 150; // spam-heavy wallets hold thousands of dust tokens; price the first 150 accounts only
+const BALANCES_MAX = 100; // the wallet balances endpoint returns up to 100 holdings per page, largest first
 
 /**
  * The tool registry: one definition per tool, in Anthropic Messages format (strict JSON schema).
@@ -22,7 +18,7 @@ const MAX_MINTS = 150; // spam-heavy wallets hold thousands of dust tokens; pric
 export const TOOL_DEFS = [
   {
     name: "get_wallet_holdings",
-    description: "Solana wallet holdings, priced. Reads balances from the Solana RPC, then Coingecko onchain token data (price, Coingecko coin ID) and 24h change. Only tokens listed on Coingecko (with a coin ID) are valued. Returns holdings sorted by USD value, each with the call ids behind its numbers.",
+    description: "Solana wallet holdings, priced. One call to Coingecko's wallet balances endpoint returns each token's balance, USD price and value, Coingecko coin ID and 24h change. Only tokens listed on Coingecko (with a coin ID) and worth $1 or more are valued. Returns holdings sorted by USD value, each with the call ids behind its numbers.",
     input_schema: { type: "object", properties: { address: { type: "string", description: "Solana wallet address (base58)" } }, required: ["address"], additionalProperties: false },
   },
   {
@@ -83,82 +79,54 @@ const pt = ([t, p]) => [t, Math.round(p * 1e8) / 1e8];
 const n = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
 const round = (v, d = 2) => (v === null || Number.isNaN(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
 
-export function createTools({ cg, rpc }) {
+export function createTools({ cg }) {
   return {
     async get_wallet_holdings({ address }) {
-      let balCall;
+      // One call: Coingecko's wallet balances endpoint returns every holding with its balance, price, USD value,
+      // Coingecko coin ID and 24h change, sorted by value. value_usd_min=1 drops dust.
+      const trim = (d) => {
+        const a = d?.data?.attributes || {};
+        return {
+          total_value_usd: a.total_value_usd, total_holdings: a.total_holdings, networks: a.networks,
+          balances: (a.balances || []).slice(0, 60).map((b) => ({ symbol: b.symbol, address: b.address, token_type: b.token_type, coingecko_coin_id: b.coingecko_coin_id, balance: b.balance, price_usd: b.price_usd, value_usd: b.value_usd, h24_price_change_percentage: b.h24_price_change_percentage })),
+        };
+      };
+      let c;
       try {
-        balCall = await rpc("getBalance", [address], { xray: "holdings", trim: (r) => ({ lamports: r?.value }) });
+        c = await cg(`/onchain/wallets/${address}/balances`, { networks: "solana", per_page: BALANCES_MAX, value_usd_min: 1 }, { xray: "holdings", trim });
       } catch (e) {
-        // the browser adapter marks RPC failures it can't fix (rate limited, route unreachable) as soft:
-        // the agent then carries on without balances instead of failing the run
+        // the browser adapter marks failures it can't fix (rate limited) as soft: the agent then carries on
+        // without balances instead of failing the run
         if (!e.soft) throw e;
-        return { address, network: "solana", balances_unavailable: true, warning: `${e.message} No wallet balances this run.`, instruction: "Answer from market data only, and say that the wallet's balances were unavailable.", total_value_usd: null, listed_tokens: 0, holdings: [], call_ids: { sol_balance: e.id } };
+        return { address, network: "solana", balances_unavailable: true, warning: `${e.message} No wallet balances this run.`, instruction: "Answer from market data only, and say that the wallet's balances were unavailable.", total_value_usd: null, listed_tokens: 0, holdings: [], call_ids: { balances: e.id } };
       }
-      const sol = (balCall.data?.value ?? 0) / 1e9;
-      const amounts = {};
-      const accountCalls = [];
-      let accountsError = null;
-      for (const programId of TOKEN_PROGRAMS) {
-        let c;
-        try {
-          c = await rpc("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed" }], {
-            xray: "holdings",
-            trim: (r) => ({ accounts: (r?.value || []).length, nonzero: (r?.value || []).map((x) => x.account.data.parsed.info).filter((i) => Number(i.tokenAmount.uiAmount) > 0).slice(0, 60).map((i) => ({ mint: i.mint, amount: i.tokenAmount.uiAmount })) }),
-          });
-        } catch (e) {
-          // some keyless RPCs refuse this method; carry on with SOL only and say so
-          accountCalls.push(e.id);
-          accountsError = e.message;
-          continue;
-        }
-        accountCalls.push(c.id);
-        for (const x of c.data?.value || []) {
-          const info = x.account.data.parsed.info;
-          const amt = Number(info.tokenAmount.uiAmount);
-          if (amt > 0) amounts[info.mint] = (amounts[info.mint] || 0) + amt;
-        }
-      }
-      const allMints = Object.keys(amounts);
-      const mints = allMints.slice(0, MAX_MINTS);
-      const tokens = {};
-      const multiCalls = [];
-      for (let i = 0; i < mints.length; i += MULTI_MAX) {
-        const chunk = mints.slice(i, i + MULTI_MAX);
-        const c = await cg(`/onchain/networks/solana/tokens/multi/${chunk.join(",")}`, {}, {
-          xray: "holdings",
-          trim: (d) => (d?.data || []).map((t) => ({ address: t.attributes.address, symbol: t.attributes.symbol, coingecko_coin_id: t.attributes.coingecko_coin_id, price_usd: t.attributes.price_usd })),
-        });
-        multiCalls.push(c.id);
-        for (const t of c.data?.data || []) tokens[t.attributes.address] = { ...t.attributes, call: c.id };
-      }
-      // value listed tokens only (unlisted onchain prices can come from thin pools)
-      let rows = Object.entries(amounts)
-        .map(([mint, amount]) => ({ mint, amount, t: tokens[mint] }))
-        .filter((r) => r.t?.coingecko_coin_id && n(r.t.price_usd))
-        .map((r) => ({ symbol: r.t.symbol, name: r.t.name, coin_id: r.t.coingecko_coin_id, mint: r.mint, amount: round(r.amount, 4), price_usd: n(r.t.price_usd), value_usd: round(r.amount * n(r.t.price_usd)), price_call: r.t.call }));
-      rows = rows.filter((r) => r.value_usd >= 1);
-      const ids = [...new Set(["solana", ...rows.map((r) => r.coin_id)])].slice(0, 50);
-      const pc = await cg("/simple/price", { ids: ids.join(","), vs_currencies: "usd", include_24hr_change: "true" }, { xray: "holdings" });
-      const solRow = sol > 0 ? [{ symbol: "SOL", name: "Solana", coin_id: "solana", mint: "native", amount: round(sol, 4), price_usd: n(pc.data?.solana?.usd), value_usd: round(sol * (n(pc.data?.solana?.usd) || 0)), price_call: pc.id }] : [];
-      rows = [...solRow, ...rows].map((r) => ({
-        ...r,
-        change_24h_pct: round(n(pc.data?.[r.coin_id]?.usd_24h_change)),
-        refs: { amount: r.mint === "native" ? balCall.id : accountCalls.join(","), price: r.price_call, change_24h: pc.id },
-      }));
-      rows.sort((a, b) => b.value_usd - a.value_usd);
+      const a = c.data?.data?.attributes || {};
+      const all = a.balances || [];
+      // value listed tokens only: a null value_usd means unpriced, and tokens without a Coingecko coin ID are
+      // often look-alikes priced from thin pools
+      const rows = all
+        .filter((b) => b.coingecko_coin_id && n(b.value_usd) !== null && n(b.value_usd) >= 1)
+        .map((b) => {
+          const amount = n(b.balance) ?? n(b.balance_raw) / 10 ** (b.decimals || 0);
+          return {
+            symbol: b.symbol, name: b.name, coin_id: b.coingecko_coin_id, mint: b.address, token_type: b.token_type,
+            amount: round(amount, 4), price_usd: n(b.price_usd), value_usd: round(n(b.value_usd)),
+            change_24h_pct: round(n(b.h24_price_change_percentage)),
+            refs: { amount: c.id, price: c.id, change_24h: c.id },
+          };
+        })
+        .sort((x, y) => y.value_usd - x.value_usd);
       const total = rows.reduce((s, r) => s + r.value_usd, 0);
       return {
         address,
         network: "solana",
         total_value_usd: round(total),
         listed_tokens: rows.length,
-        unlisted_or_unpriced_tokens: allMints.length - (rows.length - solRow.length),
-        token_accounts_priced: mints.length,
-        ...(accountsError ? { warning: `Token balances unavailable from this Solana RPC (${accountsError}), so only SOL is counted.` } : {}),
-        token_accounts_total: allMints.length,
-        holdings: rows.slice(0, 25).map(({ price_call, ...r }) => r),
-        call_ids: { sol_balance: balCall.id, token_accounts: accountCalls, token_data: multiCalls, prices_24h: pc.id },
+        unlisted_or_unpriced_tokens: all.length - rows.length,
+        holdings_over_1_usd: a.total_holdings ?? all.length,
+        ...(a.total_holdings > all.length ? { note: `The wallet has ${a.total_holdings} holdings worth $1 or more; only the ${all.length} largest are counted.` } : {}),
+        holdings: rows.slice(0, 25),
+        call_ids: { balances: c.id },
       };
     },
 
