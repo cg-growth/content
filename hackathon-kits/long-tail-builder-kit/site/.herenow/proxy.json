@@ -1,20 +1,12 @@
 {
   "proxies": {
-    "/api/cg/ping": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/ping",
-      "method": "GET",
-      "headers": {
-        "x-cg-pro-api-key": "${CG_API_KEY}"
-      },
-      "rateLimit": "300/hour/ip"
-    },
     "/api/cg/global": {
       "upstream": "https://pro-api.coingecko.com/api/v3/global",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "60/hour/ip"
     },
     "/api/cg/simple/price": {
       "upstream": "https://pro-api.coingecko.com/api/v3/simple/price",
@@ -22,7 +14,7 @@
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "120/hour/ip"
     },
     "/api/cg/search/trending": {
       "upstream": "https://pro-api.coingecko.com/api/v3/search/trending",
@@ -30,7 +22,7 @@
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "60/hour/ip"
     },
     "/api/cg/news": {
       "upstream": "https://pro-api.coingecko.com/api/v3/news",
@@ -38,7 +30,7 @@
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "60/hour/ip"
     },
     "/api/cg/insights": {
       "upstream": "https://pro-api.coingecko.com/api/v3/insights",
@@ -46,7 +38,31 @@
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "60/hour/ip"
+    },
+    "/api/cg/coins/markets": {
+      "upstream": "https://pro-api.coingecko.com/api/v3/coins/markets",
+      "method": "GET",
+      "headers": {
+        "x-cg-pro-api-key": "${CG_API_KEY}"
+      },
+      "rateLimit": "60/hour/ip"
+    },
+    "/api/cg/coins/categories": {
+      "upstream": "https://pro-api.coingecko.com/api/v3/coins/categories",
+      "method": "GET",
+      "headers": {
+        "x-cg-pro-api-key": "${CG_API_KEY}"
+      },
+      "rateLimit": "30/hour/ip"
+    },
+    "/api/cg/coins/top_gainers_losers": {
+      "upstream": "https://pro-api.coingecko.com/api/v3/coins/top_gainers_losers",
+      "method": "GET",
+      "headers": {
+        "x-cg-pro-api-key": "${CG_API_KEY}"
+      },
+      "rateLimit": "60/hour/ip"
     },
     "/api/cg/coins/*": {
       "upstream": "https://pro-api.coingecko.com/api/v3/coins",
@@ -54,34 +70,10 @@
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "120/hour/ip"
     },
     "/api/cg/rwas/*": {
       "upstream": "https://pro-api.coingecko.com/api/v3/rwas",
-      "method": "GET",
-      "headers": {
-        "x-cg-pro-api-key": "${CG_API_KEY}"
-      },
-      "rateLimit": "300/hour/ip"
-    },
-    "/api/cg/onchain/networks/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/networks",
-      "method": "GET",
-      "headers": {
-        "x-cg-pro-api-key": "${CG_API_KEY}"
-      },
-      "rateLimit": "300/hour/ip"
-    },
-    "/api/cg/onchain/simple/networks/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/simple/networks",
-      "method": "GET",
-      "headers": {
-        "x-cg-pro-api-key": "${CG_API_KEY}"
-      },
-      "rateLimit": "300/hour/ip"
-    },
-    "/api/cg/onchain/wallets/*": {
-      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/wallets",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
@@ -94,15 +86,39 @@
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "300/hour/ip"
+      "rateLimit": "60/hour/ip"
     },
-    "/api/cg-live/onchain/networks/*": {
+    "/api/cg/onchain/networks/*": {
       "upstream": "https://pro-api.coingecko.com/api/v3/onchain/networks",
       "method": "GET",
       "headers": {
         "x-cg-pro-api-key": "${CG_API_KEY}"
       },
-      "rateLimit": "900/hour/ip"
+      "rateLimit": "240/hour/ip"
+    },
+    "/api/cg/onchain/simple/networks/solana/token_price/*": {
+      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price",
+      "method": "GET",
+      "headers": {
+        "x-cg-pro-api-key": "${CG_API_KEY}"
+      },
+      "rateLimit": "60/hour/ip"
+    },
+    "/api/cg/onchain/wallets/*": {
+      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/wallets",
+      "method": "GET",
+      "headers": {
+        "x-cg-pro-api-key": "${CG_API_KEY}"
+      },
+      "rateLimit": "180/hour/ip"
+    },
+    "/api/cg-live/onchain/networks/solana/tokens/*": {
+      "upstream": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens",
+      "method": "GET",
+      "headers": {
+        "x-cg-pro-api-key": "${CG_API_KEY}"
+      },
+      "rateLimit": "720/hour/ip"
     }
   }
 }
