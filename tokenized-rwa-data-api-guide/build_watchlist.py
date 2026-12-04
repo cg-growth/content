@@ -1,7 +1,7 @@
 import requests
 from config import BASE_URL, HEADERS
 
-WATCHLIST = ["openai-pre-ipo", "spacex-pre-ipo", "gold", "silver"]
+WATCHLIST = ["openai-pre-ipo", "gold", "silver"]
 
 def get_watchlist_snapshot(ids):
     url = f"{BASE_URL}/rwas/markets"
