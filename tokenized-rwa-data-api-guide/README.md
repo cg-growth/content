@@ -1,13 +1,13 @@
 > Read the full article: [RWA Data API Guide: How to Find, Compare & Analyze Real-World Assets](https://www.coingecko.com/learn/tokenized-rwa-data-api-guide)
 
-# CoinGecko RWA Data API Guide
+# Coingecko RWA Data API Guide
 
-A Python starter toolkit for discovering, verifying, and comparing tokenized real-world assets (stocks, ETFs, commodities, and pre-IPO shares) using CoinGecko's RWA API.
+A Python starter toolkit for discovering, verifying, and comparing tokenized real-world assets (stocks, ETFs, commodities, and pre-IPO shares) using Coingecko's RWA API.
 
 ## What You Can Do
 
-- Discover every tokenized RWA CoinGecko tracks, with live price, market cap, and volume
-- Find tokenized pre-IPO stocks (OpenAI, SpaceX, Anthropic, and more) across every issuing platform
+- Discover every tokenized RWA Coingecko tracks, with live price, market cap, and volume
+- Find tokenized pre-IPO stocks (OpenAI, Anduril, Kalshi, and more) across every issuing platform
 - Trace a token to its issuer and see everything else that issuer has tokenized
 - Compare liquidity for an RWA across CEX and DEX venues
 - Check whether a tokenized commodity trades at a premium or discount to its real-world spot price
